@@ -31,7 +31,8 @@
   </form>
 </main>
 <script>
-// Versión 1: respuestas preparadas. Aún no está conectada a un modelo de IA.
+// Usa el modelo de IA de /api/chat; si no está disponible, usa respuestas preparadas.
+const historial = [];
 const temas = [
   { claves: ["punteria","apuntar","aim"], respuestas: [
     "🎯 Deja la mira a la altura de la cabeza mientras caminas.",
@@ -80,9 +81,23 @@ function agregar(texto, quien) {
   chat.scrollTop = chat.scrollHeight;
 }
 
-function enviar(texto) {
+async function enviar(texto) {
   agregar(texto, "user");
-  setTimeout(() => agregar(responder(texto), "bot"), 300);
+  historial.push({ role: "user", content: texto });
+  let respuesta;
+  try {
+    const r = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mensajes: historial.slice(-10) })
+    });
+    if (!r.ok) throw new Error(r.status);
+    respuesta = (await r.json()).respuesta;
+  } catch {
+    respuesta = "(Modo sin conexión) " + responder(texto);
+  }
+  historial.push({ role: "assistant", content: respuesta });
+  agregar(respuesta, "bot");
 }
 
 [["🎯 Puntería","Mejorar puntería"],["🕹️ Juegos","Recomienda un juego"],["🔥 Nombres","Nombre de clan"],["⚡ Lag","Tengo lag"],["🧠 Jefes","Cómo vencer un jefe"]]
