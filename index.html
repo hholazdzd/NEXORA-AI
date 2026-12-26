@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXORA AI</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0b0b16;color:#eef;font-family:system-ui,sans-serif;height:100vh;height:100dvh;display:flex;justify-content:center}
+  main{width:100%;max-width:640px;display:flex;flex-direction:column;padding:12px;gap:10px}
+  h1{text-align:center;color:#00f0ff;text-shadow:0 0 12px #00f0ff;letter-spacing:3px}
+  header p{text-align:center;color:#c9a6ff;font-size:14px}
+  #chat{flex:1;overflow-y:auto;border:1px solid #7b2cff;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+  .msg{padding:10px 14px;border-radius:14px;max-width:85%;white-space:pre-wrap;line-height:1.4;overflow-wrap:anywhere}
+  .bot{background:#1b1b33;align-self:flex-start}
+  .user{background:#7b2cff;align-self:flex-end}
+  #botones{display:flex;flex-wrap:wrap;gap:6px}
+  button{background:#14142a;color:#00f0ff;border:1px solid #00f0ff;border-radius:20px;padding:8px 14px;cursor:pointer}
+  form{display:flex;gap:8px}
+  input{flex:1;min-width:0;background:#14142a;color:#fff;border:1px solid #7b2cff;border-radius:20px;padding:12px;font-size:16px}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>NEXORA AI</h1><p>Tu asistente gamer 🎮</p></header>
+  <div id="chat" aria-live="polite"></div>
+  <div id="botones"></div>
+  <form id="form">
+    <input id="texto" placeholder="Escribe tu pregunta..." autocomplete="off">
+    <button>Enviar</button>
+  </form>
+</main>
+<script>
+// Versión 1: respuestas preparadas. Aún no está conectada a un modelo de IA.
+const temas = [
+  { claves: ["punteria","apuntar","aim"], respuestas: [
+    "🎯 Deja la mira a la altura de la cabeza mientras caminas.",
+    "🎯 Usa la misma sensibilidad varios días seguidos para crear memoria muscular.",
+    "🎯 Practica 10 minutos en el campo de entrenamiento antes de jugar."] },
+  { claves: ["recomienda","recomiendame","recomendacion","que juego","que juego juego"], respuestas: [
+    "🕹️ En celular: Stumble Guys, Brawl Stars o Mobile Legends.",
+    "🕹️ En PC modesta: Stardew Valley, Terraria o Hollow Knight.",
+    "🕹️ Para jugar con amigos: Minecraft o Rocket League."] },
+  { claves: ["nombre","clan","nick"], respuestas: null },
+  { claves: ["lag","fps","rendimiento","lento"], respuestas: [
+    "⚡ Baja sombras y efectos: son lo que más suele pesar.",
+    "⚡ Cierra las otras aplicaciones antes de jugar.",
+    "⚡ Si el problema es el internet, acércate al router o usa cable."] },
+  { claves: ["jefe","nivel","estrategia","truco"], respuestas: [
+    "🧠 Observa los ataques del jefe antes de atacar: casi siempre siguen un patrón.",
+    "🧠 Guarda tus mejores objetos para la última fase.",
+    "🧠 Si llevas muchos intentos, descansa 5 minutos y vuelve."] },
+  { claves: ["hola","buenas","hey"], respuestas: ["¡Hola, gamer! ¿Qué estás jugando?"] }
+];
+
+const azar = lista => lista[Math.floor(Math.random() * lista.length)];
+const limpiar = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+function nombres() {
+  const a = ["Shadow","Neon","Nexo","Turbo","Ghost","Cyber","Dark","Nova"];
+  const b = ["Wolves","Titans","Ninjas","Dragons","Hunters","Legion"];
+  return "🔥 Ideas de nombres:\n" + Array.from({length:5}, () => "• " + azar(a) + " " + azar(b)).join("\n");
+}
+
+function responder(texto) {
+  const palabras = " " + limpiar(texto).replace(/[^a-z0-9]+/g, " ") + " ";
+  const tema = temas.find(t => t.claves.some(c => palabras.includes(" " + c + " ")));
+  if (!tema) return "Todavía estoy aprendiendo 🤖. Pregúntame por puntería, lag, jefes, juegos o nombres de clan.";
+  return tema.respuestas ? azar(tema.respuestas) : nombres();
+}
+
+const chat = document.getElementById("chat");
+const entrada = document.getElementById("texto");
+
+function agregar(texto, quien) {
+  const div = document.createElement("div");
+  div.className = "msg " + quien;
+  div.textContent = texto;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function enviar(texto) {
+  agregar(texto, "user");
+  setTimeout(() => agregar(responder(texto), "bot"), 300);
+}
+
+[["🎯 Puntería","Mejorar puntería"],["🕹️ Juegos","Recomienda un juego"],["🔥 Nombres","Nombre de clan"],["⚡ Lag","Tengo lag"],["🧠 Jefes","Cómo vencer un jefe"]]
+  .forEach(([etiqueta, pregunta]) => {
+    const b = document.createElement("button");
+    b.textContent = etiqueta;
+    b.onclick = () => enviar(pregunta);
+    document.getElementById("botones").appendChild(b);
+  });
+
+document.getElementById("form").onsubmit = e => {
+  e.preventDefault();
+  const t = entrada.value.trim();
+  if (t) { enviar(t); entrada.value = ""; }
+};
+
+agregar("¡Soy NEXORA AI! 🎮 ¿En qué te ayudo?", "bot");
+</script>
+</body>
+</html>
