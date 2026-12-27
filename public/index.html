@@ -7,7 +7,7 @@
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   [hidden]{display:none!important}
-  body{height:100vh;height:100dvh;overflow:hidden;color:#eef5ef;font-family:system-ui,sans-serif;background:radial-gradient(circle at 8% 8%,#3d5a2a 0,transparent 32%),radial-gradient(circle at 45% 100%,#143c36 0,transparent 45%),#050807}
+  body{height:100vh;height:100dvh;overflow:hidden;color:#eef5ef;font-family:system-ui,sans-serif;background:radial-gradient(circle at 15% 10%,#14502f 0,transparent 38%),radial-gradient(circle at 85% 100%,#0d4a3e 0,transparent 45%),#03160d}
   #app{display:flex;gap:12px;height:100%;padding:12px}
   .panel{background:#07100dcc;border:1px solid #8cffb022;border-radius:22px}
   main{flex:1;min-width:0;display:flex;flex-direction:column;padding:14px;gap:10px}
@@ -19,9 +19,10 @@
   button:disabled{opacity:.45;cursor:default}
   .fila{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .marca{font-weight:700;letter-spacing:2px}
-  .orbe{border-radius:50%;background:conic-gradient(from 0deg,#0000,#6dff8f,#19d3c5,#0000 75%,#c6ff5e,#0000);-webkit-mask:radial-gradient(circle,#0000 32%,#000 36%);mask:radial-gradient(circle,#0000 32%,#000 36%);width:84px;height:84px;animation:giro 8s linear infinite}
+  .orbe{position:relative;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,#c6ff5e 0%,#6dff8f 14%,#19d3c5 26%,transparent 60%);box-shadow:0 0 30px #6dff8f66}
+  .orbe::before{content:"";position:absolute;inset:0;border-radius:50%;border:4px solid transparent;border-top-color:#6dff8f;border-right-color:#19d3c5;animation:giro 1.6s linear infinite}
+  .orbe::after{content:"";position:absolute;inset:12px;border-radius:50%;border:2px dashed #8cffb08a;animation:giro 5s linear infinite reverse}
   @keyframes giro{to{transform:rotate(1turn)}}
-  @media (prefers-reduced-motion:reduce){.orbe{animation:none}}
   #centro{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;width:100%;max-width:760px;margin:0 auto}
   #inicio{margin:auto;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
   #saludo{font-size:clamp(20px,4vw,28px);font-weight:600}
