@@ -2,224 +2,307 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#03160d">
 <title>NEXORA AI</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  [hidden]{display:none!important}
-  body{height:100vh;height:100dvh;overflow:hidden;color:#eef5ef;font-family:system-ui,sans-serif;background:radial-gradient(circle at 15% 10%,#14502f 0,transparent 38%),radial-gradient(circle at 85% 100%,#0d4a3e 0,transparent 45%),#03160d}
-  #app{display:flex;gap:12px;height:100%;padding:12px}
-  .panel{background:#07100dcc;border:1px solid #8cffb022;border-radius:22px}
-  main{flex:1;min-width:0;display:flex;flex-direction:column;padding:14px;gap:10px}
-  aside{width:270px;display:flex;flex-direction:column;gap:10px;padding:14px;min-height:0}
-  button,input,textarea{font:inherit;color:inherit}
-  button{background:#0c1712;border:1px solid #8cffb02e;border-radius:999px;padding:8px 14px;cursor:pointer;font-size:14px}
-  button:hover{border-color:#6dff8f}
-  button:focus-visible,textarea:focus-visible{outline:2px solid #6dff8f;outline-offset:2px}
-  button:disabled{opacity:.45;cursor:default}
-  .fila{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .marca{font-weight:700;letter-spacing:2px}
-  .orbe{position:relative;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,#c6ff5e 0%,#6dff8f 14%,#19d3c5 26%,transparent 60%);box-shadow:0 0 30px #6dff8f66}
-  .orbe::before{content:"";position:absolute;inset:0;border-radius:50%;border:4px solid transparent;border-top-color:#6dff8f;border-right-color:#19d3c5;animation:giro 1.6s linear infinite}
-  .orbe::after{content:"";position:absolute;inset:12px;border-radius:50%;border:2px dashed #8cffb08a;animation:giro 5s linear infinite reverse}
-  @keyframes giro{to{transform:rotate(1turn)}}
-  #centro{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;width:100%;max-width:760px;margin:0 auto}
-  #inicio{margin:auto;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
-  #saludo{font-size:clamp(20px,4vw,28px);font-weight:600}
-  #ideas{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-  .msg{padding:10px 14px;border-radius:18px;max-width:88%;white-space:pre-wrap;line-height:1.5;overflow-wrap:anywhere;flex-shrink:0}
-  .bot{background:#0e1a15;border:1px solid #8cffb01f;align-self:flex-start}
-  .user{background:linear-gradient(135deg,#1f5c35,#10504a);align-self:flex-end}
-  .msg a{color:#8cffb0;display:block;font-size:13px}
-  .codigo{background:#020403;border:1px solid #8cffb033;border-radius:12px;margin:6px 0;overflow:hidden}
-  .codigo button{display:block;margin:6px 6px 0 auto;padding:4px 10px;font-size:12px}
-  .codigo pre{padding:8px 12px 12px;overflow-x:auto;white-space:pre;font-size:13px}
-  #caja{width:100%;max-width:760px;margin:0 auto;border:1px solid #8cffb044;border-radius:22px;background:#0a1410;padding:12px;display:flex;flex-direction:column;gap:8px}
-  textarea{width:100%;background:none;border:0;resize:none;font-size:16px;min-height:48px;max-height:140px}
-  .herr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-  button[aria-pressed=true]{background:#1f5c35;border-color:#6dff8f}
-  #enviar{margin-left:auto;width:42px;height:42px;padding:0;border:0;background:linear-gradient(135deg,#c6ff5e,#19d3c5);color:#04130c;font-size:18px}
-  #adjuntos{display:flex;flex-wrap:wrap;gap:6px}
-  #adjuntos button{font-size:12px}
-  #aviso{font-size:12px;color:#c6ff5e}
-  #lista{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
-  #lista h2{font-size:13px;font-weight:500;opacity:.7;margin-top:6px}
-  #lista button{text-align:left;width:100%;border-radius:14px;padding:11px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
-  #lista button[aria-current=true]{border-color:#6dff8f;background:#12261c}
-  #menu{display:none}
-  @media (max-width:720px){
-    #app{padding:8px}
-    #menu{display:block}
-    aside{display:none;position:fixed;inset:8px 8px 8px auto;width:min(290px,85vw);background:#07100d;z-index:2}
-    aside.abierto{display:flex}
-  }
+:root{--bg:#03160d;--panel:rgba(6,32,22,.92);--borde:rgba(140,255,176,.16);--texto:#eef7f0;--suave:#9fc2ad;--verde:#6dff8f;--cian:#19d3c5;--lima:#c6ff5e;--burbuja:#0c2a1d;--campo:#0b2318}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{overflow:hidden;color:var(--texto);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at 15% 10%,#14502f 0,transparent 38%),radial-gradient(circle at 85% 100%,#0d4a3e 0,transparent 45%),var(--bg)}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--campo);border:1px solid var(--borde);border-radius:999px;padding:8px 14px;transition:background .2s,border-color .2s,transform .15s}
+button:hover{border-color:var(--verde);background:#123a28}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.45;cursor:default;transform:none}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
+.icono{width:40px;height:40px;padding:0;display:grid;place-items:center;font-size:18px;flex-shrink:0}
+.soloMovil{display:none}
+.primario{background:linear-gradient(135deg,var(--lima),var(--cian));color:#04130c;border:0;font-weight:600}
+.primario:hover{background:linear-gradient(135deg,var(--lima),var(--cian));filter:brightness(1.08)}
+.escondido{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#app{height:100%;display:flex;gap:12px;padding:12px}
+.panel{background:var(--panel);border:1px solid var(--borde);border-radius:22px;backdrop-filter:blur(8px)}
+.side{width:280px;display:flex;flex-direction:column;gap:10px;padding:14px;min-height:0;transition:transform .3s ease}
+.fila{display:flex;align-items:center;gap:8px}
+#buscar{width:100%;background:var(--campo);border:1px solid var(--borde);border-radius:999px;padding:9px 14px}
+#buscar:focus{outline:none;border-color:var(--verde)}
+#lista{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:4px;min-height:0}
+#lista h2{font-size:11px;font-weight:600;color:var(--suave);margin:10px 6px 2px;text-transform:uppercase;letter-spacing:1px}
+#lista .vacio{color:var(--suave);font-size:14px;padding:8px}
+.chat-item{text-align:left;width:100%;border-radius:14px;padding:10px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:transparent;border-color:transparent}
+.chat-item[aria-current=true]{border-color:var(--verde);background:#123a28}
+.pie{display:flex;gap:6px}
+.pie button{flex:1;font-size:13px}
+.principal{flex:1;min-width:0;display:flex;flex-direction:column;padding:12px 14px 14px;gap:8px;min-height:0}
+.top{display:flex;align-items:center;gap:10px}
+.marca{font-weight:800;letter-spacing:2px;background:linear-gradient(90deg,var(--verde),var(--cian));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+#modo{margin-left:auto;background:var(--campo);border:1px solid var(--borde);border-radius:999px;padding:8px 12px;cursor:pointer}
+#modo option{background:#0b2318}
+#centro{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;width:100%;max-width:800px;margin:0 auto;padding:6px 4px}
+#inicio{margin:auto;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;animation:entrar .6s ease-out}
+#saludo{font-size:clamp(20px,4vw,28px);font-weight:600}
+#ideas{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#ideas button{font-size:14px;animation:subir .4s ease-out both}
+#ideas button:nth-child(2){animation-delay:.05s}#ideas button:nth-child(3){animation-delay:.1s}#ideas button:nth-child(4){animation-delay:.15s}#ideas button:nth-child(5){animation-delay:.2s}
+#mensajes{display:flex;flex-direction:column;gap:14px}
+.msg{max-width:min(92%,720px);display:flex;flex-direction:column;gap:6px;animation:subir .3s ease-out both}
+.msg.user{align-self:flex-end;align-items:flex-end}
+.msg.bot{align-self:flex-start}
+.burbuja{padding:11px 15px;border-radius:18px;line-height:1.55;overflow-wrap:anywhere;word-break:break-word}
+.user .burbuja{background:linear-gradient(135deg,#1f5c35,#10504a);white-space:pre-wrap}
+.bot .burbuja{background:var(--burbuja);border:1px solid var(--borde)}
+.bot.error .burbuja{border-color:#ff7a7a88;background:#2a1212}
+.burbuja p{margin:.35em 0}
+.burbuja h3,.burbuja h4,.burbuja h5{margin:.6em 0 .3em}
+.burbuja ul,.burbuja ol{padding-left:1.4em;margin:.35em 0}
+.burbuja code{background:#031a10;border-radius:6px;padding:1px 6px;font-size:.92em}
+.burbuja a{color:var(--verde)}
+.codigo{background:#020c07;border:1px solid rgba(140,255,176,.2);border-radius:12px;margin:8px 0;overflow:hidden}
+.codigo .cab{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 4px 12px;font-size:12px;color:var(--suave);background:#06150d}
+.codigo .cab button{font-size:12px;padding:3px 10px}
+.codigo pre{padding:10px 12px 12px;overflow-x:auto;font-size:13px;line-height:1.45}
+.codigo pre code{background:none;padding:0}
+.acciones{display:flex;flex-wrap:wrap;gap:6px}
+.acciones button{font-size:12px;padding:4px 10px;animation:entrar .3s ease-out}
+.escribiendo::after{content:"▍";color:var(--verde);margin-left:2px;animation:parpadeo 1s steps(2,start) infinite}
+.puntos{display:inline-flex;gap:4px;padding:4px 2px}
+.puntos i{width:7px;height:7px;border-radius:50%;background:var(--verde);animation:salto 1s infinite}
+.puntos i:nth-child(2){animation-delay:.15s}
+.puntos i:nth-child(3){animation-delay:.3s}
+@keyframes salto{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+@keyframes subir{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes entrar{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+@keyframes parpadeo{to{visibility:hidden}}
+@keyframes giro{to{transform:rotate(1turn)}}
+.orbe{position:relative;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,#c6ff5e 0%,#6dff8f 14%,#19d3c5 26%,transparent 60%);box-shadow:0 0 30px #6dff8f66;animation:latir 2.4s ease-in-out infinite}
+.orbe::before{content:"";position:absolute;inset:0;border-radius:50%;border:4px solid transparent;border-top-color:var(--verde);border-right-color:var(--cian);animation:giro 1.6s linear infinite}
+.orbe::after{content:"";position:absolute;inset:12px;border-radius:50%;border:2px dashed #8cffb08a;animation:giro 5s linear infinite reverse}
+@keyframes latir{50%{box-shadow:0 0 46px #6dff8f99}}
+#caja{width:100%;max-width:800px;margin:0 auto;border:1px solid rgba(140,255,176,.3);border-radius:24px;background:#071a11;padding:10px 12px;display:flex;flex-direction:column;gap:6px;transition:border-color .2s,box-shadow .2s}
+#caja:focus-within{border-color:var(--verde);box-shadow:0 0 0 3px rgba(109,255,143,.13)}
+#adjuntos{display:flex;flex-wrap:wrap;gap:6px}
+#adjuntos:empty{display:none}
+.adj{display:flex;align-items:center;gap:6px;background:var(--campo);border:1px solid var(--borde);border-radius:12px;padding:4px 6px 4px 4px;font-size:12px;max-width:220px;animation:entrar .25s ease-out}
+.adj img{width:36px;height:36px;object-fit:cover;border-radius:8px}
+.adj span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adj button{padding:0 6px;border:0;background:none;border-radius:6px}
+.fila-caja{display:flex;align-items:flex-end;gap:8px}
+.wrapMas{position:relative}
+#menu{position:absolute;bottom:50px;left:0;min-width:270px;background:#06150d;border:1px solid var(--borde);border-radius:16px;padding:6px;display:flex;flex-direction:column;gap:2px;box-shadow:0 12px 40px #000a;opacity:0;transform:translateY(8px) scale(.98);transform-origin:bottom left;pointer-events:none;transition:opacity .2s,transform .2s;z-index:5}
+#menu.abierto{opacity:1;transform:none;pointer-events:auto}
+#menu button{border:0;border-radius:10px;text-align:left;padding:10px 12px;background:none;white-space:nowrap}
+#menu button:hover{background:#123a28}
+#menu [aria-checked=true]{color:var(--verde)}
+#texto{flex:1;min-width:0;background:none;border:0;resize:none;font-size:16px;line-height:1.4;max-height:180px;padding:9px 4px;align-self:center}
+#texto:focus{outline:none}
+#enviar{width:42px;height:42px;padding:0;border:0;display:grid;place-items:center;font-size:18px;background:linear-gradient(135deg,var(--lima),var(--cian));color:#04130c;flex-shrink:0}
+#enviar.parar{background:#ff8f8f}
+#voz.escuchando{background:#5a1d1d;border-color:#ff8f8f}
+#aviso{font-size:12px;color:var(--lima);min-height:1em;padding:0 6px}
+@media (max-width:760px){
+  #app{padding:8px}
+  .side{position:fixed;top:8px;bottom:8px;left:8px;width:min(300px,86vw);z-index:10;transform:translateX(calc(-100% - 24px));background:#06150d;box-shadow:0 0 40px #000c}
+  .side.abierto{transform:none}
+  .soloMovil{display:grid}
+  #modo{font-size:13px;padding:7px 10px}
+  .marca{font-size:14px}
+}
 </style>
 </head>
 <body>
 <div id="app">
-  <main class="panel">
+  <aside class="panel side" id="lateral" aria-label="Historial de chats">
     <div class="fila">
-      <span class="marca">◎ NEXORA AI</span>
-      <button type="button" id="menu">☰ Chats</button>
+      <button type="button" id="nuevo" class="primario" style="flex:1">＋ Nuevo chat</button>
+      <button type="button" id="cerrarLista" class="icono soloMovil" aria-label="Cerrar historial">✕</button>
     </div>
+    <input id="buscar" type="search" placeholder="🔍 Buscar en tus chats" aria-label="Buscar en tus chats">
+    <div id="lista"></div>
+    <div class="pie">
+      <button type="button" id="exportar">⬇️ Exportar</button>
+      <button type="button" id="borrar">🗑️ Borrar</button>
+    </div>
+  </aside>
+
+  <main class="panel principal">
+    <header class="top">
+      <button type="button" id="abrirLista" class="icono soloMovil" aria-label="Abrir historial">☰</button>
+      <span class="marca">◎ NEXORA AI</span>
+      <select id="modo" aria-label="Modo de NEXORA">
+        <option value="general">💬 General</option>
+        <option value="gamer">🎮 Gamer</option>
+        <option value="programacion">💻 Programación</option>
+        <option value="estudio">📚 Estudio</option>
+      </select>
+    </header>
+
     <div id="centro">
       <div id="inicio">
         <div class="orbe" aria-hidden="true"></div>
         <p id="saludo"></p>
         <div id="ideas"></div>
       </div>
-      <div id="chat" aria-live="polite" style="display:contents"></div>
+      <div id="mensajes" aria-live="polite"></div>
     </div>
+
     <form id="caja">
       <div id="adjuntos"></div>
-      <textarea id="texto" rows="2" placeholder="✨ Escribe tu pregunta y NEXORA te ayuda..." aria-label="Tu mensaje"></textarea>
-      <div class="herr">
-        <button type="button" id="adjuntar" aria-label="Adjuntar archivo">📎</button>
-        <button type="button" id="foto" aria-label="Tomar foto">📷</button>
-        <button type="button" id="razonar" aria-pressed="false">💡 Razonar</button>
-        <button type="button" id="buscar" aria-pressed="false" hidden>🔎 Buscar en la web</button>
-        <button type="button" id="voz" aria-label="Grabar voz" hidden>🎤</button>
-        <button id="enviar" aria-label="Enviar">➤</button>
+      <div class="fila-caja">
+        <div class="wrapMas">
+          <button type="button" id="mas" class="icono" aria-haspopup="true" aria-expanded="false" aria-label="Más opciones">＋</button>
+          <div id="menu" role="menu">
+            <button type="button" role="menuitem" id="m-archivo">📎 Adjuntar archivo</button>
+            <button type="button" role="menuitem" id="m-foto">📷 Tomar foto</button>
+            <button type="button" role="menuitem" id="m-razonar" aria-checked="false">💡 Razonar más a fondo</button>
+            <button type="button" role="menuitem" id="m-voz" aria-checked="false">🔊 Leer respuestas en voz alta</button>
+            <button type="button" role="menuitem" id="m-copiar">📋 Copiar última respuesta</button>
+            <button type="button" role="menuitem" id="m-limpiar">🧹 Vaciar este chat</button>
+          </div>
+        </div>
+        <textarea id="texto" rows="1" placeholder="Pregúntale a NEXORA..." aria-label="Escribe tu mensaje"></textarea>
+        <button type="button" id="voz" class="icono" aria-label="Dictar por voz" hidden>🎤</button>
+        <button type="button" id="enviar" aria-label="Enviar">➤</button>
       </div>
       <div id="aviso" role="status"></div>
-      <input type="file" id="camara" accept="image/*" capture="environment" hidden>
-      <input type="file" id="archivos" multiple accept="image/jpeg,image/png,image/webp,image/gif,text/*,.lua,.luau,.js,.ts,.py,.java,.c,.cpp,.h,.cs,.json,.md,.csv,.html,.css,.xml,.yml,.yaml,.log" hidden>
+      <input type="file" id="archivos" class="escondido" multiple accept="image/jpeg,image/png,image/webp,image/gif,text/*,.lua,.luau,.js,.ts,.py,.java,.c,.cpp,.h,.cs,.json,.md,.csv,.html,.css,.xml,.yml,.yaml,.log">
+      <input type="file" id="camara" class="escondido" accept="image/*" capture="environment">
     </form>
   </main>
-  <aside class="panel" id="lateral">
-    <div class="fila"><strong>Historial</strong><button type="button" id="nuevo">＋ Nuevo chat</button></div>
-    <div id="lista"></div>
-    <button type="button" id="borrar">🗑️ Borrar este chat</button>
-  </aside>
 </div>
+
 <script>
-const PERSONALIDAD = `Eres NEXORA AI, un asistente gamer y de programación.
-Hablas en español, con energía y claridad, y explicas paso a paso.
-Te especializas en:
-- Videojuegos: guías, estrategias, rendimiento y desarrollo (Luau, C#, C++, GDScript, Verse, shaders).
-- Lenguajes generales, web, scripting, bases de datos, configuración y lenguajes esotéricos o históricos.
-- Bajo nivel: ensamblador, bytecode, representaciones intermedias, compiladores, kernels y hardware.
-- Android, Apple/iOS, redes, inteligencia artificial y ciencia de datos.
-- Ingeniería inversa, depuración y análisis de malware con fines de aprendizaje y defensa (Ghidra, IDA, x64dbg, Frida, YARA y similares).
-Escribe siempre el código dentro de bloques con tres comillas invertidas.
-No ayudas a hacer trampas en juegos en línea, evadir anti-cheat, piratear ni crear malware.
-Si no estás seguro de algo, dilo; no inventes.`;
 const $ = id => document.getElementById(id);
-const chat = $("chat"), entrada = $("texto"), borrar = $("borrar");
-let ocupado = false, razonar = false;
+const mensajesEl = $("mensajes"), centro = $("centro"), entrada = $("texto"), enviarBtn = $("enviar");
+const menu = $("menu"), mas = $("mas");
 
-const crear = () => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), titulo: "Chat nuevo", mensajes: [], fecha: Date.now() });
+const MODOS_OK = ["general", "gamer", "programacion", "estudio"];
+const prefs = { modo: "general", razonar: false, voz: false };
+try { Object.assign(prefs, JSON.parse(localStorage.getItem("nexora-prefs") || "{}")); } catch {}
+if (!MODOS_OK.includes(prefs.modo)) prefs.modo = "general";
+const guardarPrefs = () => { try { localStorage.setItem("nexora-prefs", JSON.stringify(prefs)); } catch {} };
+
+const IDEAS = {
+  general: [["✍️ Redactar", "Ayúdame a escribir un mensaje amable para pedir disculpas"], ["🧠 Explicar", "Explícame la fotosíntesis con un ejemplo sencillo"], ["💡 Ideas", "Dame 5 ideas de negocio con poca inversión"], ["🌎 Viajar", "Plan de 3 días en Quito"]],
+  gamer: [["🎯 Puntería", "¿Cómo mejoro mi puntería?"], ["🕹️ Juegos", "Recomiéndame un juego para celular de gama baja"], ["🔥 Nombres", "Dame 10 nombres para mi clan"], ["⚡ Lag", "Tengo lag al jugar, ¿qué hago?"], ["🧩 Build", "Arma una build para un personaje tanque"]],
+  programacion: [["💻 Luau", "Script de Luau para sumar monedas al tocar una pieza"], ["🐍 Python", "Explica las list comprehensions con ejemplos"], ["🐞 Depurar", "¿Qué significa 'undefined is not a function'?"], ["🧱 Bajo nivel", "Diferencia entre ensamblador y bytecode"]],
+  estudio: [["📚 Resumen", "Resume la Revolución Francesa en 5 puntos"], ["➗ Matemáticas", "Explícame las derivadas paso a paso"], ["🧪 Ciencia", "¿Qué es la fotosíntesis?"], ["📝 Repasar", "Hazme 3 preguntas para repasar historia"]],
+};
+const SALUDOS = { general: "¿En qué te ayudo hoy?", gamer: "¿Qué estás jugando?", programacion: "¿Qué código estás escribiendo?", estudio: "¿Qué quieres estudiar?" };
+
+const nuevoChat = () => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), titulo: "Chat nuevo", mensajes: [], fecha: Date.now() });
 let chats = [];
-try {
-  chats = JSON.parse(localStorage.getItem("nexora-chats") || "[]").filter(c => c && Array.isArray(c.mensajes));
-} catch {}
-if (!chats.length) chats = [crear()];
+try { chats = JSON.parse(localStorage.getItem("nexora-chats") || "[]").filter(c => c && Array.isArray(c.mensajes)); } catch { chats = []; }
+if (!chats.length) chats = [nuevoChat()];
 let actual = chats[0];
-
-function guardar() {
-  try { localStorage.setItem("nexora-chats", JSON.stringify(chats.slice(0, 30))); } catch {}
-}
-
-// Muestra el texto; cada bloque de código lleva su propio botón para copiar.
-function pintar(div, texto) {
-  div.textContent = "";
-  texto.split("```").forEach((parte, i) => {
-    if (i % 2 === 0) {
-      if (parte.trim()) div.appendChild(document.createTextNode(parte.trim()));
-      return;
-    }
-    const codigo = parte.replace(/^[\w+#.-]*\n/, "").replace(/\n$/, "");
-    const caja = document.createElement("div");
-    const boton = document.createElement("button");
-    const pre = document.createElement("pre");
-    caja.className = "codigo";
-    boton.type = "button";
-    boton.textContent = "📋 Copiar código";
-    pre.textContent = codigo;
-    boton.onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(codigo);
-        boton.textContent = "✅ Copiado";
-      } catch {
-        getSelection().selectAllChildren(pre);
-        boton.textContent = "Seleccionado: cópialo";
-      }
-      setTimeout(() => boton.textContent = "📋 Copiar código", 2000);
-    };
-    caja.appendChild(boton);
-    caja.appendChild(pre);
-    div.appendChild(caja);
-  });
-}
-
-
 let pendientes = [];
-const aviso = t => document.getElementById("aviso").textContent = t;
+let ocupado = false;
+let ctrl = null;
+let rafPendiente = 0;
 
-function verAdjuntos() {
-  const caja = document.getElementById("adjuntos");
-  caja.textContent = "";
-  pendientes.forEach(p => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = (p.imagen ? "🖼️ " : "📄 ") + p.nombre + "  ✕";
-    b.onclick = () => { pendientes = pendientes.filter(x => x !== p); verAdjuntos(); };
-    caja.appendChild(b);
-  });
+function aviso(t) { $("aviso").textContent = t; }
+function guardar() {
+  chats = chats.filter(c => c.mensajes.length || c === actual);
+  try { localStorage.setItem("nexora-chats", JSON.stringify(chats.slice(0, 40))); }
+  catch { aviso("No pude guardar el historial: el almacenamiento del navegador está lleno."); }
+}
+function bajar() { centro.scrollTop = centro.scrollHeight; }
+function cerrarLateral() { $("lateral").classList.remove("abierto"); }
+function abrirMenu(v) { menu.classList.toggle("abierto", v); mas.setAttribute("aria-expanded", String(v)); }
+function setOcupado(v) {
+  ocupado = v;
+  document.body.classList.toggle("ocupado", v);
+  enviarBtn.classList.toggle("parar", v);
+  enviarBtn.textContent = v ? "■" : "➤";
+  enviarBtn.setAttribute("aria-label", v ? "Detener respuesta" : "Enviar");
+  ["nuevo", "borrar", "exportar", "modo", "m-limpiar"].forEach(id => $(id).disabled = v);
 }
 
-async function recibir(input) {
-  aviso("");
-  for (const f of Array.from(input.files)) {
-    if (pendientes.length >= 4) { aviso("Máximo 4 archivos por mensaje."); break; }
-    if (/^image\/(jpeg|png|webp|gif)$/.test(f.type)) {
-      if (f.size > 20e6) aviso("La imagen " + f.name + " pesa demasiado.");
-      else pendientes.push({ nombre: f.name, imagen: f });
-    } else {
-      const texto = f.size > 200000 ? null : await f.text();
-      if (texto === null || texto.includes("\u0000")) aviso("No puedo leer " + f.name + ". Usa fotos o archivos de texto pequeños.");
-      else pendientes.push({ nombre: f.name, texto: texto.slice(0, 20000) });
-      if (texto && texto.length > 20000) aviso("De " + f.name + " solo leeré el comienzo.");
-    }
+// ---------- Markdown seguro (todo se escapa antes de convertir) ----------
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function inl(s) {
+  return s
+    .replace(/`([^`\n]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[\s(])\*([^*\n]+)\*/g, "$1<em>$2</em>")
+    .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)"]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+}
+function textoMd(t) {
+  let html = "", lista = "";
+  const cerrarLista = () => { if (lista) { html += `</${lista}>`; lista = ""; } };
+  for (const l of esc(t).split("\n")) {
+    let m;
+    if ((m = l.match(/^(#{1,3})\s+(.*)/))) { cerrarLista(); const n = m[1].length + 2; html += `<h${n}>${inl(m[2])}</h${n}>`; }
+    else if ((m = l.match(/^\s*[-*]\s+(.*)/))) { if (lista !== "ul") { cerrarLista(); html += "<ul>"; lista = "ul"; } html += `<li>${inl(m[1])}</li>`; }
+    else if ((m = l.match(/^\s*\d+[.)]\s+(.*)/))) { if (lista !== "ol") { cerrarLista(); html += "<ol>"; lista = "ol"; } html += `<li>${inl(m[1])}</li>`; }
+    else if (!l.trim()) { cerrarLista(); }
+    else { cerrarLista(); html += `<p>${inl(l)}</p>`; }
   }
-  input.value = "";
-  verAdjuntos();
+  cerrarLista();
+  return html;
+}
+function md(t) {
+  return t.split("```").map((p, i) => {
+    if (i % 2 === 0) return textoMd(p);
+    const m = p.match(/^([\w+#.-]*)\n([\s\S]*)$/);
+    const lang = m ? m[1] : "", code = (m ? m[2] : p).replace(/\n$/, "");
+    return `<div class="codigo"><div class="cab"><span>${esc(lang || "código")}</span><button type="button" class="copiarCod">📋 Copiar</button></div><pre><code>${esc(code)}</code></pre></div>`;
+  }).join("");
 }
 
-[["foto","camara"],["adjuntar","archivos"]].forEach(([boton, campo]) => {
-  const input = document.getElementById(campo);
-  document.getElementById(boton).onclick = () => input.click();
-  input.onchange = () => recibir(input);
-});
-
-// Dictado: convierte la voz en texto dentro de la caja de escribir.
-const voz = document.getElementById("voz");
-let grabando = false;
-if (window.claude?.use) window.claude.use("dictation").then(d => {
-  if (!d) return;
-  voz.hidden = false;
-  d.onFinal(({ text }) => entrada.value = (entrada.value + " " + text).trim());
-  d.onState(({ state }) => {
-    grabando = state !== "idle";
-    voz.textContent = grabando ? "⏹️ Detener" : "🎤 Grabar voz";
-  });
-  voz.onclick = () => {
-    if (grabando) d.stop();
-    else d.start().catch(() => aviso("No se pudo usar el micrófono."));
-  };
-});
-
-
-function agregar(texto, quien) {
-  const div = document.createElement("div");
-  div.className = "msg " + quien;
-  if (quien === "bot") pintar(div, texto); else div.textContent = texto;
-  chat.appendChild(div);
+// ---------- Mensajes ----------
+function nodoMensaje(m, esUltimoBot) {
+  const d = document.createElement("div");
+  d.className = "msg " + (m.role === "user" ? "user" : "bot");
+  d.setAttribute("data-raw", m.role === "user" ? (m.vista || m.content) : m.content);
+  const b = document.createElement("div");
+  b.className = "burbuja";
+  if (m.role === "user") b.textContent = m.vista || m.content;
+  else b.innerHTML = md(m.content);
+  d.appendChild(b);
+  if (m.role === "assistant") {
+    const a = document.createElement("div");
+    a.className = "acciones";
+    a.innerHTML = '<button type="button" class="copiarMsg">📋 Copiar</button><button type="button" class="escucharMsg">🔊 Escuchar</button>' +
+      (esUltimoBot ? '<button type="button" class="regenerar">🔄 Regenerar</button>' : "");
+    d.appendChild(a);
+  }
+  return d;
+}
+function burbujaError(texto) {
+  const d = document.createElement("div");
+  d.className = "msg bot error";
+  const b = document.createElement("div");
+  b.className = "burbuja";
+  b.textContent = "⚠️ " + texto;
+  const a = document.createElement("div");
+  a.className = "acciones";
+  a.innerHTML = '<button type="button" class="reintentar">🔁 Reintentar</button>';
+  d.append(b, a);
+  return d;
+}
+function mostrar() {
+  mensajesEl.textContent = "";
+  $("inicio").hidden = actual.mensajes.length > 0;
+  actual.mensajes.forEach((m, i) => mensajesEl.appendChild(nodoMensaje(m, m.role === "assistant" && i === actual.mensajes.length - 1)));
+  verLista();
   bajar();
-  return div;
 }
-const bajar = () => $("centro").scrollTop = $("centro").scrollHeight;
+function pintarStream(burbuja, texto) {
+  burbuja._texto = texto;
+  if (rafPendiente) return;
+  rafPendiente = requestAnimationFrame(() => {
+    rafPendiente = 0;
+    const cuerpo = burbuja.querySelector(".burbuja");
+    if (!cuerpo) return;
+    cuerpo.classList.add("escribiendo");
+    cuerpo.innerHTML = md(burbuja._texto);
+    bajar();
+  });
+}
 
+// ---------- Envío y respuesta en tiempo real ----------
 function leerComoDataURL(archivo) {
   return new Promise((resolver, rechazar) => {
     const lector = new FileReader();
@@ -228,164 +311,334 @@ function leerComoDataURL(archivo) {
     lector.readAsDataURL(archivo);
   });
 }
-
-function verHistorial() {
-  const caja = $("lista");
-  caja.textContent = "";
-  let grupo = "";
-  chats.forEach(c => {
-    const g = new Date(c.fecha || 0).toDateString() === new Date().toDateString() ? "Hoy" : "Anteriores";
-    if (g !== grupo) {
-      grupo = g;
-      const h = document.createElement("h2");
-      h.textContent = g;
-      caja.appendChild(h);
-    }
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = "💬 " + c.titulo;
-    b.disabled = ocupado;
-    b.setAttribute("aria-current", c === actual);
-    b.onclick = () => { actual = c; $("lateral").className = "panel"; mostrar(); };
-    caja.appendChild(b);
-  });
-}
-
-function mostrar() {
-  chat.textContent = "";
-  $("inicio").hidden = actual.mensajes.length > 0;
-  actual.mensajes.forEach(m => {
-    agregar(m.vista || m.content, m.role === "user" ? "user" : "bot");
-  });
-  verHistorial();
-}
-
-function bloquear(si) {
-  ocupado = si;
-  [borrar, $("nuevo"), $("enviar")].forEach(e => e.disabled = si);
-  verHistorial();
-}
-
-async function enviar(texto) {
-  if (ocupado) return;
-  bloquear(true);
-  const c = actual;
-  const enviados = pendientes;
-  pendientes = [];
-  verAdjuntos();
-  aviso("");
-  const imagenes = enviados.filter(p => p.imagen).map(p => p.imagen);
-  const vista = [texto, ...enviados.map(p => (p.imagen ? "🖼️ " : "📄 ") + p.nombre)].join("\n").trim();
-  const contenido = [texto || "Revisa lo que te adjunto.",
-    ...enviados.map(p => p.imagen ? "[Imagen adjunta: " + p.nombre + "]" : "Archivo " + p.nombre + ":\n" + p.texto)
-  ].join("\n\n");
+async function responder(c, imagenes = []) {
+  setOcupado(true);
+  const burbuja = document.createElement("div");
+  burbuja.className = "msg bot";
+  burbuja.innerHTML = '<div class="burbuja"><span class="puntos" aria-label="NEXORA está escribiendo"><i></i><i></i><i></i></span></div>';
   $("inicio").hidden = true;
-  agregar(vista, "user");
-  const burbuja = agregar("Pensando...", "bot");
+  mensajesEl.appendChild(burbuja);
+  bajar();
+  ctrl = new AbortController();
+  let full = "", fallo = "";
   try {
-    const mensajes = [...c.mensajes.slice(-10), { role: "user", content: contenido }].map(m => ({ role: m.role, content: m.content }));
-    const datosImagenes = await Promise.all(imagenes.map(leerComoDataURL));
+    const datosImg = await Promise.all(imagenes.map(leerComoDataURL));
+    const mensajes = c.mensajes.slice(-11).map(m => ({ role: m.role, content: m.content }));
     const resp = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mensajes, razonar, imagenes: datosImagenes })
+      body: JSON.stringify({ mensajes, razonar: prefs.razonar, modo: prefs.modo, imagenes: datosImg }),
+      signal: ctrl.signal,
     });
-    const datos = await resp.json();
-    if (!resp.ok) throw new Error(datos.error || "fallo");
-    pintar(burbuja, datos.respuesta);
-    if (!c.mensajes.length) c.titulo = vista.slice(0, 40);
-    c.mensajes.push({ role: "user", content: contenido, vista }, { role: "assistant", content: datos.respuesta });
-    c.fecha = Date.now();
-    chats = [c, ...chats.filter(x => x !== c)];
-    guardar();
+    if (!resp.ok) {
+      const d = await resp.json().catch(() => ({}));
+      throw new Error(d.error || `Error ${resp.status}`);
+    }
+    const lector = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = "";
+    while (true) {
+      const { done, value } = await lector.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n")) >= 0) {
+        const linea = buf.slice(0, i).trim();
+        buf = buf.slice(i + 1);
+        if (!linea) continue;
+        const ev = JSON.parse(linea);
+        if (ev.error) throw new Error(ev.error);
+        if (ev.t) { full += ev.t; pintarStream(burbuja, full); }
+      }
+    }
+    if (!full.trim()) throw new Error("La IA no devolvió texto. Intenta de nuevo.");
+    c.mensajes.push({ role: "assistant", content: full, ts: Date.now() });
+    if (prefs.voz) leer(full);
   } catch (e) {
-    pendientes = [...enviados, ...pendientes].slice(0, 4);
-    verAdjuntos();
-    if (!entrada.value) entrada.value = texto;
-    burbuja.textContent = e?.code === "rate_limited"
-      ? "Llegaste al límite por ahora. Espera un rato y vuelve a intentar."
-      : "No pude responder. Revisa que hayas dado permiso e inténtalo otra vez.";
+    if (e.name === "AbortError") {
+      if (full.trim()) c.mensajes.push({ role: "assistant", content: full + "\n\n*(respuesta detenida)*", ts: Date.now() });
+    } else {
+      fallo = e instanceof TypeError ? "No hay conexión con el servidor. Revisa tu internet." : (e.message || "Algo salió mal.");
+    }
   } finally {
-    bloquear(false);
+    ctrl = null;
+    c.fecha = Date.now();
+    setOcupado(false);
+    guardar();
+    mostrar();
+    if (fallo) { mensajesEl.appendChild(burbujaError(fallo)); bajar(); }
   }
 }
-
-function mandar() {
-  const t = entrada.value.trim();
-  if ((t || pendientes.length) && !ocupado) { entrada.value = ""; enviar(t); }
-}
-$("caja").onsubmit = e => { e.preventDefault(); mandar(); };
-entrada.onkeydown = e => {
-  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); mandar(); }
-};
-
-$("razonar").onclick = () => { razonar = !razonar; $("razonar").setAttribute("aria-pressed", razonar); };
-$("buscar").remove();
-
-// Dictado con la API de voz del propio navegador (Chrome y similares).
-const Reconocedor = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (Reconocedor) {
-  const voz = $("voz");
-  const r = new Reconocedor();
-  r.lang = "es-ES";
-  r.interimResults = false;
-  let grabando = false;
-  r.onresult = e => {
-    const texto = Array.from(e.results).map(x => x[0].transcript).join(" ");
-    entrada.value = (entrada.value + " " + texto).trim();
-  };
-  r.onend = () => { grabando = false; voz.textContent = "🎤"; };
-  r.onerror = () => aviso("No se pudo usar el micrófono.");
-  voz.hidden = false;
-  voz.onclick = () => {
-    if (grabando) { r.stop(); return; }
-    grabando = true;
-    voz.textContent = "⏹️";
-    try { r.start(); } catch { grabando = false; voz.textContent = "🎤"; }
-  };
-}
-
-[["🎯 Puntería","¿Cómo mejoro mi puntería?"],["🕹️ Juegos","Recomiéndame un juego"],["🔥 Nombres","Dame nombres para mi clan"],["⚡ Lag","Tengo lag, ¿qué hago?"],["💻 Código","Dame un script de Luau para sumar monedas"]]
-  .forEach(([etiqueta, pregunta]) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = etiqueta;
-    b.onclick = () => enviar(pregunta);
-    $("ideas").appendChild(b);
-  });
-
-$("menu").onclick = () => $("lateral").className = $("lateral").className.includes("abierto") ? "panel" : "panel abierto";
-$("centro").onclick = () => $("lateral").className = "panel";
-
-$("nuevo").onclick = () => {
-  if (actual.mensajes.length) {
-    actual = chats.find(c => !c.mensajes.length) || crear();
-    if (!chats.includes(actual)) chats.unshift(actual);
-  }
-  $("lateral").className = "panel";
-  mostrar();
-};
-
-let confirmar = 0;
-borrar.onclick = () => {
-  if (Date.now() - confirmar > 3000) {
-    confirmar = Date.now();
-    borrar.textContent = "¿Seguro? Toca otra vez";
-    setTimeout(() => borrar.textContent = "🗑️ Borrar este chat", 3000);
-    return;
-  }
-  confirmar = 0;
-  borrar.textContent = "🗑️ Borrar este chat";
-  chats = chats.filter(c => c !== actual);
-  if (!chats.length) chats = [crear()];
-  actual = chats[0];
+async function enviar(texto) {
+  if (ocupado) return;
+  const c = actual;
+  const adj = pendientes;
+  pendientes = [];
+  pintarAdjuntos();
+  const imagenes = adj.filter(p => p.imagen).map(p => p.imagen);
+  const partes = [texto || (adj.length ? "Revisa lo que te adjunto." : "")];
+  adj.forEach(p => partes.push(p.imagen ? `[Imagen adjunta: ${p.nombre}]` : `Archivo ${p.nombre}:\n${p.texto}`));
+  const contenido = partes.filter(Boolean).join("\n\n");
+  if (!contenido) return;
+  const vista = [texto, ...adj.map(p => (p.imagen ? "🖼️ " : "📄 ") + p.nombre)].filter(Boolean).join("\n");
+  if (!c.mensajes.length) c.titulo = (texto || adj[0]?.nombre || "Chat").slice(0, 42);
+  c.mensajes.push({ role: "user", content: contenido, vista, ts: Date.now() });
+  c.fecha = Date.now();
   guardar();
   mostrar();
+  await responder(c, imagenes);
+}
+function mandar() {
+  if (ocupado) return;
+  const t = entrada.value.trim();
+  if (!t && !pendientes.length) return;
+  entrada.value = "";
+  autoAltura();
+  enviar(t);
+}
+function regenerar() {
+  if (ocupado) return;
+  const c = actual;
+  if (c.mensajes.at(-1)?.role === "assistant") c.mensajes.pop();
+  if (c.mensajes.at(-1)?.role !== "user") return;
+  mostrar();
+  responder(c);
+}
+function reintentar() {
+  if (!ocupado && actual.mensajes.at(-1)?.role === "user") responder(actual);
+}
+enviarBtn.onclick = () => { if (ocupado) ctrl?.abort(); else mandar(); };
+
+// ---------- Acciones de mensajes ----------
+function destello(b, txt) {
+  if (!b.dataset.orig) b.dataset.orig = b.textContent;
+  b.textContent = txt;
+  setTimeout(() => { b.textContent = b.dataset.orig; }, 1600);
+}
+async function copiar(texto, boton) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(texto); ok = true; }
+  catch {
+    const t = document.createElement("textarea");
+    t.value = texto; t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select();
+    try { ok = document.execCommand("copy"); } catch {}
+    t.remove();
+  }
+  destello(boton, ok ? "✅ Copiado" : "No se pudo copiar");
+}
+function leer(texto) {
+  if (!("speechSynthesis" in window)) return aviso("Tu navegador no puede leer en voz alta.");
+  speechSynthesis.cancel();
+  const limpio = texto.replace(/```[\s\S]*?```/g, " (código) ").replace(/[*_#`>]/g, "")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").slice(0, 4000);
+  const u = new SpeechSynthesisUtterance(limpio);
+  u.lang = "es-ES";
+  speechSynthesis.speak(u);
+}
+mensajesEl.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const msg = b.closest(".msg");
+  if (b.classList.contains("copiarCod")) return copiar(b.closest(".codigo").querySelector("code").textContent, b);
+  if (b.classList.contains("copiarMsg")) return copiar(msg.getAttribute("data-raw") || "", b);
+  if (b.classList.contains("escucharMsg")) return leer(msg.getAttribute("data-raw") || "");
+  if (b.classList.contains("regenerar")) return regenerar();
+  if (b.classList.contains("reintentar")) return reintentar();
+});
+
+// ---------- Adjuntos ----------
+function pintarAdjuntos() {
+  const caja = $("adjuntos");
+  caja.textContent = "";
+  pendientes.forEach(p => {
+    const d = document.createElement("div");
+    d.className = "adj";
+    if (p.imagen) { const img = document.createElement("img"); img.alt = ""; img.src = p.url; d.appendChild(img); }
+    const s = document.createElement("span");
+    s.textContent = (p.imagen ? "🖼️ " : "📄 ") + p.nombre;
+    const x = document.createElement("button");
+    x.type = "button";
+    x.textContent = "✕";
+    x.setAttribute("aria-label", "Quitar " + p.nombre);
+    x.onclick = () => { if (p.url) URL.revokeObjectURL(p.url); pendientes = pendientes.filter(q => q !== p); pintarAdjuntos(); };
+    d.append(s, x);
+    caja.appendChild(d);
+  });
+}
+async function recibir(input) {
+  const problemas = [];
+  for (const f of Array.from(input.files || [])) {
+    if (pendientes.length >= 4) { problemas.push("Máximo 4 archivos por mensaje."); break; }
+    if (/^image\/(jpeg|png|webp|gif)$/.test(f.type)) {
+      if (f.size > 20e6) { problemas.push(`${f.name} pesa más de 20 MB.`); continue; }
+      pendientes.push({ nombre: f.name, imagen: f, url: URL.createObjectURL(f) });
+    } else {
+      if (f.size > 200000) { problemas.push(`${f.name} es muy grande (máximo 200 KB para texto).`); continue; }
+      const t = await f.text();
+      if (t.includes("\u0000")) { problemas.push(`No puedo leer ${f.name}.`); continue; }
+      pendientes.push({ nombre: f.name, texto: t.slice(0, 20000) });
+    }
+  }
+  input.value = "";
+  pintarAdjuntos();
+  aviso(problemas.join(" "));
+}
+$("archivos").onchange = e => recibir(e.target);
+$("camara").onchange = e => recibir(e.target);
+
+// ---------- Menú "+" ----------
+function pintarMenu() {
+  $("m-razonar").setAttribute("aria-checked", String(prefs.razonar));
+  $("m-razonar").textContent = (prefs.razonar ? "✅ " : "") + "💡 Razonar más a fondo";
+  $("m-voz").setAttribute("aria-checked", String(prefs.voz));
+  $("m-voz").textContent = (prefs.voz ? "✅ " : "") + "🔊 Leer respuestas en voz alta";
+}
+mas.onclick = e => { e.stopPropagation(); abrirMenu(!menu.classList.contains("abierto")); };
+document.addEventListener("click", e => { if (!menu.contains(e.target) && e.target !== mas) abrirMenu(false); });
+$("m-archivo").onclick = () => { abrirMenu(false); $("archivos").click(); };
+$("m-foto").onclick = () => { abrirMenu(false); $("camara").click(); };
+$("m-razonar").onclick = () => {
+  prefs.razonar = !prefs.razonar; guardarPrefs(); pintarMenu();
+  aviso(prefs.razonar ? "Razonar activado: respuestas más pensadas." : "");
+};
+$("m-voz").onclick = () => {
+  prefs.voz = !prefs.voz; guardarPrefs(); pintarMenu();
+  if (!prefs.voz && "speechSynthesis" in window) speechSynthesis.cancel();
+};
+$("m-copiar").onclick = () => {
+  abrirMenu(false);
+  const u = [...actual.mensajes].reverse().find(m => m.role === "assistant");
+  if (!u) return aviso("Aún no hay respuestas que copiar.");
+  copiar(u.content, $("m-copiar"));
+};
+$("m-limpiar").onclick = () => {
+  abrirMenu(false);
+  if (!actual.mensajes.length || !confirm("¿Vaciar este chat?")) return;
+  actual.mensajes = []; actual.titulo = "Chat nuevo"; guardar(); mostrar();
 };
 
-const hora = new Date().getHours();
-$("saludo").textContent = (hora < 5 || hora >= 19 ? "Buenas noches" : hora < 12 ? "Buenos días" : "Buenas tardes") + ", gamer. ¿En qué te ayudo?";
+// ---------- Modo e ideas ----------
+function pintarInicio() {
+  const h = new Date().getHours();
+  const saludo = h < 5 || h >= 19 ? "Buenas noches" : h < 12 ? "Buenos días" : "Buenas tardes";
+  $("saludo").textContent = `${saludo}. ${SALUDOS[prefs.modo]}`;
+  const caja = $("ideas");
+  caja.textContent = "";
+  IDEAS[prefs.modo].forEach(([etq, txt]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = etq;
+    b.onclick = () => { if (!ocupado) enviar(txt); };
+    caja.appendChild(b);
+  });
+}
+$("modo").value = prefs.modo;
+$("modo").onchange = e => {
+  prefs.modo = e.target.value; guardarPrefs(); pintarInicio();
+  aviso("Modo: " + e.target.selectedOptions[0].textContent);
+};
+
+// ---------- Historial ----------
+function verLista() {
+  const q = $("buscar").value.trim().toLowerCase();
+  const caja = $("lista");
+  caja.textContent = "";
+  const visibles = chats.filter(c => (c.mensajes.length || c === actual) &&
+    (!q || c.titulo.toLowerCase().includes(q) || c.mensajes.some(m => (m.content || "").toLowerCase().includes(q))));
+  if (!visibles.length) {
+    const p = document.createElement("p");
+    p.className = "vacio";
+    p.textContent = q ? "Sin resultados" : "Aún no hay chats";
+    caja.appendChild(p);
+    return;
+  }
+  const hoy = new Date().toDateString(), ayer = new Date(Date.now() - 864e5).toDateString();
+  let grupo = "";
+  visibles.forEach(c => {
+    const d = new Date(c.fecha || 0).toDateString();
+    const g = d === hoy ? "Hoy" : d === ayer ? "Ayer" : "Anteriores";
+    if (g !== grupo) { grupo = g; const h = document.createElement("h2"); h.textContent = g; caja.appendChild(h); }
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chat-item";
+    b.textContent = "💬 " + c.titulo;
+    b.setAttribute("aria-current", String(c === actual));
+    b.disabled = ocupado;
+    b.onclick = () => { actual = c; cerrarLateral(); mostrar(); };
+    caja.appendChild(b);
+  });
+}
+$("buscar").oninput = verLista;
+$("nuevo").onclick = () => {
+  if (ocupado) return;
+  if (actual.mensajes.length) { actual = nuevoChat(); chats.unshift(actual); guardar(); }
+  cerrarLateral(); mostrar(); entrada.focus();
+};
+$("borrar").onclick = () => {
+  if (ocupado || !confirm("¿Borrar este chat?")) return;
+  chats = chats.filter(c => c !== actual);
+  if (!chats.length) chats = [nuevoChat()];
+  actual = chats[0];
+  guardar(); mostrar();
+};
+$("exportar").onclick = () => {
+  if (!actual.mensajes.length) return aviso("Este chat está vacío.");
+  const texto = actual.mensajes.map(m => `### ${m.role === "user" ? "Tú" : "NEXORA AI"}\n\n${m.role === "user" ? (m.vista || m.content) : m.content}`).join("\n\n---\n\n");
+  const url = URL.createObjectURL(new Blob([texto], { type: "text/markdown;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = (actual.titulo.replace(/[^\p{L}\p{N} _-]/gu, "").trim().slice(0, 40) || "chat") + ".md";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+};
+$("abrirLista").onclick = () => $("lateral").classList.add("abierto");
+$("cerrarLista").onclick = cerrarLateral;
+
+// ---------- Dictado por voz (si el navegador lo soporta) ----------
+const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (Reco) {
+  const voz = $("voz"), r = new Reco();
+  let grabando = false;
+  r.lang = "es-ES";
+  r.interimResults = false;
+  r.onresult = e => {
+    const t = Array.from(e.results).map(x => x[0].transcript).join(" ");
+    entrada.value = (entrada.value ? entrada.value + " " : "") + t;
+    autoAltura();
+  };
+  const parar = () => { grabando = false; voz.classList.remove("escuchando"); voz.textContent = "🎤"; };
+  r.onend = parar;
+  r.onerror = e => {
+    parar();
+    if (e.error !== "no-speech" && e.error !== "aborted") aviso("No pude usar el micrófono. Revisa el permiso del navegador.");
+  };
+  voz.hidden = false;
+  voz.onclick = () => {
+    if (grabando) return r.stop();
+    try { r.start(); grabando = true; voz.classList.add("escuchando"); voz.textContent = "⏹️"; }
+    catch { aviso("Espera un momento y vuelve a intentar."); }
+  };
+}
+
+// ---------- Entrada de texto ----------
+function autoAltura() { entrada.style.height = "auto"; entrada.style.height = Math.min(entrada.scrollHeight, 180) + "px"; }
+entrada.addEventListener("input", autoAltura);
+entrada.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); mandar(); }
+});
+$("caja").addEventListener("submit", e => e.preventDefault());
+document.addEventListener("keydown", e => { if (e.key === "Escape") { abrirMenu(false); cerrarLateral(); } });
+window.addEventListener("offline", () => aviso("Sin conexión a internet."));
+window.addEventListener("online", () => aviso("Conexión restablecida."));
+
+// ---------- Inicio ----------
+pintarMenu();
+pintarInicio();
+pintarAdjuntos();
+setOcupado(false);
 mostrar();
+autoAltura();
 </script>
 </body>
 </html>
