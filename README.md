@@ -31,7 +31,7 @@ Abre `http://localhost:3000` en tu navegador.
 1. Sube este repositorio a GitHub (si ya lo tienes aquí, listo).
 2. Crea una cuenta en un servicio como [Render](https://render.com) o [Railway](https://railway.app).
 3. Crea un "Web Service" nuevo e indícale este repositorio.
-4. En sus variables de entorno (Environment Variables), agrega `AI_URL`, `AI_KEY`, `AI_MODEL` y, si quieres, `AI_MODEL_RAZONAR`.
+4. En sus variables de entorno (Environment Variables), agrega `AI_URL`, `AI_KEY`, `AI_MODEL` y, si quieres, `AI_MODEL_RAZONAR`, `AI_MODELOS`, `AI_BUSQUEDA_KEY`, `AI_IMAGEN_URL`, `AI_IMAGEN_KEY` y `AI_IMAGEN_MODEL` (todas las opcionales están explicadas en `.env.example`).
 5. Despliega. El servicio instala con `npm install` y arranca con `npm start` automáticamente.
 
 **No compartas tu enlace público con la clave puesta sin algún control de uso**, porque cualquiera que lo abra gastará tu cuota de IA.
@@ -40,5 +40,20 @@ Abre `http://localhost:3000` en tu navegador.
 
 - **📎 / 📷**: adjunta imágenes o archivos de texto/código a tu mensaje.
 - **🎤**: dicta por voz (funciona en Chrome y navegadores basados en Chromium).
+- **🎙️ Conversar por voz**: NEXORA te responde en voz alta y vuelve a escuchar cuando termina de hablar.
 - **💡 Razonar**: usa el modelo de `AI_MODEL_RAZONAR` si lo configuraste, para preguntas más difíciles.
-- El historial de chats se guarda en el navegador de cada persona (no en el servidor).
+- **⚖️ Comparar 2 modelos**: responde la misma pregunta con dos modelos de `AI_MODELOS`, uno debajo del otro.
+- **👥 Equipo de agentes**: un planificador divide la tarea, un ejecutor la resuelve y un revisor la corrige.
+- **🔗 Enlaces**: si pegas un enlace `https://` en tu mensaje, NEXORA lee la página pública y la usa en su respuesta.
+- **🌐 Buscar en internet**: busca en la web con `AI_BUSQUEDA_KEY` y cita las fuentes.
+- **🎨 Generar imagen** o escribir `/imagen tu descripción`: crea una imagen con `AI_IMAGEN_URL` y `AI_IMAGEN_KEY`.
+- **🧠 Memoria**: lo que NEXORA recuerda de ti. Escribe «recuerda que…» en el chat para guardar algo.
+- **🤖 Mis asistentes**: crea tus propios asistentes con tus instrucciones y aparecen en la lista de modos.
+- **▶️ Ejecutar / 👁️ Vista previa / 🔧 Corregir**: en los bloques de código, JavaScript y Python se ejecutan dentro de tu navegador (aislados), el HTML se muestra como vista previa, y «Corregir con IA» le envía el error al asistente.
+- El historial de chats, la memoria y los asistentes se guardan en el navegador de cada persona (no en el servidor).
+
+## Límites que conviene saber
+
+- NEXORA no controla tu computadora, no entrena una IA desde cero y no ejecuta tareas programadas.
+- El código de Python se ejecuta en tu navegador con Pyodide la primera vez tarda en cargar.
+- El servidor limita a 30 peticiones por minuto por persona para cuidar tu cuota de IA.

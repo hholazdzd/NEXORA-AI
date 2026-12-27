@@ -1,9 +1,10 @@
-// Servidor de NEXORA AI. Sirve la página y responde el chat en tiempo real
-// llamando a un proveedor de IA compatible con el formato de OpenAI (Gemini, OpenAI, Groq...).
-// La clave de API vive solo aquí (variables de entorno), nunca en el navegador.
+// Servidor de NEXORA AI. Sirve la página y expone las funciones de IA.
+// Las claves viven solo aquí (variables de entorno), nunca en el navegador.
 
 const fs = require("fs");
 const path = require("path");
+const dns = require("dns").promises;
+const net = require("net");
 const express = require("express");
 
 // Carga ".env" en local sin depender de otro paquete.
@@ -16,7 +17,14 @@ const express = require("express");
   }
 })();
 
-const { AI_URL, AI_KEY, AI_MODEL, AI_MODEL_RAZONAR, PORT } = process.env;
+const {
+  AI_URL, AI_KEY, AI_MODEL, AI_MODEL_RAZONAR, AI_MODELOS,
+  AI_BUSQUEDA_KEY, AI_IMAGEN_URL, AI_IMAGEN_KEY, AI_IMAGEN_MODEL, PORT,
+} = process.env;
+
+const MODELO_NORMAL = AI_MODEL;
+const MODELO_RAZONAR = AI_MODEL_RAZONAR || AI_MODEL;
+const MODELOS = [...new Set([AI_MODEL, AI_MODEL_RAZONAR, ...(AI_MODELOS || "").split(",")].map(s => (s || "").trim()).filter(Boolean))];
 
 const BASE = `
 Conocimientos: videojuegos (guías, estrategias, rendimiento, builds, nombres de clan), lenguajes de programación (Python, JavaScript, TypeScript, Luau, C#, C++, Rust, Go y más), desarrollo web, bajo nivel (ensamblador, bytecode, compiladores), redes, bases de datos, Android, iOS, inteligencia artificial y ciencia de datos.
@@ -41,6 +49,8 @@ function pasaLimite(ip) {
   if (contadores.size > 5000) contadores.clear();
   return r.n > LIMITE.maximo;
 }
+const limitar = (req, res, next) =>
+  pasaLimite(req.ip) ? res.status(429).json({ error: "Vas muy rápido. Espera un minuto y vuelve a intentar." }) : next();
 
 function explicarError(status, texto) {
   const t = (texto || "").toLowerCase();
@@ -52,6 +62,32 @@ function explicarError(status, texto) {
   return `El proveedor de IA devolvió un error (${status}).`;
 }
 
+function sistema(modo, prompt, memoria) {
+  let s = modo === "personal" && prompt ? prompt : MODOS[modo] || MODOS.general;
+  s += BASE;
+  if (memoria.length) s += "\n\nLo que recuerdas del usuario (úsalo solo si es relevante):\n- " + memoria.join("\n- ");
+  return s;
+}
+
+function abrirUpstream(modelo, messages, stream, signal) {
+  return fetch(AI_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${AI_KEY}` },
+    body: JSON.stringify({ model: modelo, stream, messages }),
+    signal,
+  });
+}
+
+// Respuesta completa (sin streaming), para los agentes.
+async function textoCompleto(modelo, messages) {
+  const r = await abrirUpstream(modelo, messages, false);
+  if (!r.ok) throw new Error(explicarError(r.status, await r.text().catch(() => "")));
+  const d = await r.json();
+  const t = d.choices?.[0]?.message?.content;
+  if (!t) throw new Error("El modelo no devolvió texto.");
+  return t;
+}
+
 // Saca el texto de una línea "data: {...}" del formato de streaming.
 function textoDeLinea(linea) {
   const l = linea.trim();
@@ -59,6 +95,26 @@ function textoDeLinea(linea) {
   const d = l.slice(5).trim();
   if (!d || d === "[DONE]") return "";
   try { return JSON.parse(d).choices?.[0]?.delta?.content || ""; } catch { return ""; }
+}
+
+// Bloquea direcciones privadas para que la función de leer enlaces no entre a tu red.
+function ipPrivada(ip) {
+  if (net.isIPv6(ip)) {
+    const v = ip.toLowerCase();
+    return v === "::1" || v === "::" || /^f[cd]/.test(v) || v.startsWith("fe80") || v.startsWith("::ffff:127.") || v.startsWith("::ffff:10.") || v.startsWith("::ffff:192.168.");
+  }
+  const p = ip.split(".").map(Number);
+  return p[0] === 10 || p[0] === 127 || p[0] === 0 || (p[0] === 172 && p[1] >= 16 && p[1] <= 31) ||
+    (p[0] === 192 && p[1] === 168) || (p[0] === 169 && p[1] === 254) || p[0] >= 224;
+}
+async function urlSegura(texto) {
+  let url;
+  try { url = new URL(texto); } catch { return null; }
+  if (!/^https?:$/.test(url.protocol)) return null;
+  if (url.port && url.port !== "80" && url.port !== "443") return null;
+  const direcciones = await dns.lookup(url.hostname, { all: true }).catch(() => []);
+  if (!direcciones.length || direcciones.some(d => ipPrivada(d.address))) return null;
+  return url;
 }
 
 const app = express();
@@ -70,26 +126,28 @@ app.get("/healthz", (req, res) => {
   res.json({ ok: true, configurado: Boolean(AI_URL && AI_KEY && AI_MODEL) });
 });
 
-app.post("/api/chat", async (req, res) => {
-  if (pasaLimite(req.ip)) {
-    return res.status(429).json({ error: "Vas muy rápido. Espera un minuto y vuelve a intentar." });
-  }
+app.get("/api/config", (req, res) => {
+  res.json({
+    modelos: MODELOS,
+    busqueda: Boolean(AI_BUSQUEDA_KEY),
+    imagen: Boolean(AI_IMAGEN_URL && AI_IMAGEN_KEY),
+  });
+});
+
+// ---------- Chat en tiempo real ----------
+app.post("/api/chat", limitar, async (req, res) => {
   if (!AI_URL || !AI_KEY || !AI_MODEL) {
     return res.status(503).json({ error: "El servidor aún no tiene configurada la IA (AI_URL, AI_KEY o AI_MODEL)." });
   }
-
   const cuerpo = req.body || {};
   const recibidos = Array.isArray(cuerpo.mensajes) ? cuerpo.mensajes : [];
   const mensajes = recibidos
     .filter(m => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim())
     .slice(-10)
-    .map(m => ({ role: m.role, content: m.content.slice(0, 6000) }));
+    .map(m => ({ role: m.role, content: m.content.slice(0, 8000) }));
   if (!mensajes.length) return res.status(400).json({ error: "Escribe un mensaje primero." });
-  if (mensajes[mensajes.length - 1].role !== "user") {
-    return res.status(400).json({ error: "El último mensaje debe ser tuyo." });
-  }
+  if (mensajes[mensajes.length - 1].role !== "user") return res.status(400).json({ error: "El último mensaje debe ser tuyo." });
 
-  // Imágenes opcionales: van con el último mensaje del usuario.
   const imagenes = (Array.isArray(cuerpo.imagenes) ? cuerpo.imagenes : [])
     .slice(0, 4)
     .filter(img => typeof img === "string" && /^data:image\/(jpeg|png|webp|gif);base64,/.test(img) && img.length < 8000000);
@@ -101,22 +159,23 @@ app.post("/api/chat", async (req, res) => {
     };
   }
 
-  const modo = Object.prototype.hasOwnProperty.call(MODOS, cuerpo.modo) ? cuerpo.modo : "general";
-  const modelo = cuerpo.razonar && AI_MODEL_RAZONAR ? AI_MODEL_RAZONAR : AI_MODEL;
+  const modo = ["general", "gamer", "programacion", "estudio", "personal"].includes(cuerpo.modo) ? cuerpo.modo : "general";
+  const prompt = typeof cuerpo.prompt === "string" ? cuerpo.prompt.slice(0, 2000) : "";
+  const memoria = (Array.isArray(cuerpo.memoria) ? cuerpo.memoria : [])
+    .filter(m => typeof m === "string" && m.trim()).slice(0, 30).map(m => m.slice(0, 300));
+  let modelo = cuerpo.razonar ? MODELO_RAZONAR : MODELO_NORMAL;
+  if (typeof cuerpo.modelo === "string" && MODELOS.includes(cuerpo.modelo)) modelo = cuerpo.modelo;
 
+  const mensajesConSistema = [{ role: "system", content: sistema(modo, prompt, memoria) }, ...mensajes];
   const control = new AbortController();
-  res.on("close", () => control.abort()); // si la persona cierra o detiene, cortamos la llamada
+  res.on("close", () => control.abort()); // si la persona detiene o cierra, cortamos la llamada
 
   let upstream;
   try {
     upstream = await fetch(AI_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${AI_KEY}` },
-      body: JSON.stringify({
-        model: modelo,
-        stream: true,
-        messages: [{ role: "system", content: MODOS[modo] + BASE }, ...mensajes],
-      }),
+      body: JSON.stringify({ model: modelo, stream: true, messages: mensajesConSistema }),
       signal: control.signal,
     });
   } catch (e) {
@@ -126,14 +185,12 @@ app.post("/api/chat", async (req, res) => {
     }
     return;
   }
-
   if (!upstream.ok) {
     const texto = await upstream.text().catch(() => "");
     console.error("Error del proveedor:", upstream.status, texto.slice(0, 500));
     return res.status(upstream.status === 429 ? 429 : 502).json({ error: explicarError(upstream.status, texto) });
   }
 
-  // Respuesta en tiempo real: una línea JSON por cada trozo de texto.
   res.setHeader("Content-Type", "application/x-ndjson; charset=utf-8");
   res.setHeader("Cache-Control", "no-cache, no-transform");
   res.setHeader("X-Accel-Buffering", "no");
@@ -162,6 +219,112 @@ app.post("/api/chat", async (req, res) => {
     }
   }
   res.end();
+});
+
+// ---------- Equipo de agentes: planifica, ejecuta y revisa ----------
+app.post("/api/agentes", limitar, async (req, res) => {
+  if (!AI_URL || !AI_KEY || !AI_MODEL) return res.status(503).json({ error: "La IA aún no está configurada en el servidor." });
+  const tarea = String(req.body?.tarea || "").slice(0, 4000).trim();
+  if (!tarea) return res.status(400).json({ error: "Escribe la tarea para el equipo." });
+  const pasos = [];
+  try {
+    const plan = await textoCompleto(MODELO_NORMAL, [
+      { role: "system", content: "Eres el Planificador de un equipo de agentes de IA. Divide la tarea en 3 a 5 pasos concretos y numerados. Sé breve." + BASE },
+      { role: "user", content: tarea },
+    ]);
+    pasos.push({ agente: "Planificador", texto: plan });
+    const trabajo = await textoCompleto(MODELO_RAZONAR, [
+      { role: "system", content: "Eres el Ejecutor de un equipo de agentes. Sigue el plan y entrega el resultado final completo, con el código dentro de bloques si aplica." + BASE },
+      { role: "user", content: `Tarea: ${tarea}\n\nPlan:\n${plan}` },
+    ]);
+    pasos.push({ agente: "Ejecutor", texto: trabajo });
+    const revision = await textoCompleto(MODELO_NORMAL, [
+      { role: "system", content: "Eres el Revisor de un equipo de agentes. Revisa el resultado, señala errores o mejoras y entrega la versión final corregida." + BASE },
+      { role: "user", content: `Tarea: ${tarea}\n\nResultado a revisar:\n${trabajo}` },
+    ]);
+    pasos.push({ agente: "Revisor", texto: revision });
+    res.json({ pasos, final: revision });
+  } catch (e) {
+    console.error("Error en agentes:", e.message);
+    res.status(502).json({ error: e.message, pasos });
+  }
+});
+
+// ---------- Leer un enlace (página pública) ----------
+app.post("/api/leer-url", limitar, async (req, res) => {
+  const url = await urlSegura(String(req.body?.url || "").trim());
+  if (!url) return res.status(400).json({ error: "Enlace no válido. Usa una dirección pública que empiece con https://" });
+  try {
+    const r = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(8000), headers: { "User-Agent": "NEXORA-AI/1.0" } });
+    if (r.status >= 300 && r.status < 400) return res.status(400).json({ error: "Esa página redirige a otra dirección. Pega el enlace final." });
+    if (!r.ok) return res.status(400).json({ error: `La página respondió con error ${r.status}.` });
+    if (!/text\/(html|plain)/.test(r.headers.get("content-type") || "")) return res.status(400).json({ error: "Solo puedo leer páginas de texto o HTML." });
+    const html = (await r.text()).slice(0, 300000);
+    const titulo = (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || url.hostname).trim().slice(0, 200);
+    const texto = html
+      .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/gi, " ")
+      .replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
+      .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim().slice(0, 8000);
+    res.json({ titulo, texto, url: url.href });
+  } catch {
+    res.status(502).json({ error: "No pude abrir esa página." });
+  }
+});
+
+// ---------- Buscar en internet (requiere AI_BUSQUEDA_KEY de Serper) ----------
+app.post("/api/buscar", limitar, async (req, res) => {
+  if (!AI_BUSQUEDA_KEY) return res.status(503).json({ error: "La búsqueda en internet aún no está configurada (AI_BUSQUEDA_KEY)." });
+  const q = String(req.body?.q || "").slice(0, 300).trim();
+  if (!q) return res.status(400).json({ error: "Escribe qué quieres buscar." });
+  try {
+    const r = await fetch("https://google.serper.dev/search", {
+      method: "POST",
+      headers: { "X-API-KEY": AI_BUSQUEDA_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ q, gl: "ec", hl: "es", num: 5 }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!r.ok) return res.status(502).json({ error: "El buscador no respondió." });
+    const d = await r.json();
+    res.json({
+      resultados: (d.organic || []).slice(0, 5).map(x => ({
+        titulo: String(x.title || "").slice(0, 200),
+        url: String(x.link || ""),
+        resumen: String(x.snippet || "").slice(0, 400),
+      })),
+    });
+  } catch {
+    res.status(502).json({ error: "El buscador no respondió." });
+  }
+});
+
+// ---------- Generar imágenes (requiere AI_IMAGEN_URL y AI_IMAGEN_KEY) ----------
+app.post("/api/imagen", limitar, async (req, res) => {
+  if (!AI_IMAGEN_URL || !AI_IMAGEN_KEY) {
+    return res.status(503).json({ error: "La generación de imágenes aún no está configurada (AI_IMAGEN_URL y AI_IMAGEN_KEY)." });
+  }
+  const prompt = String(req.body?.prompt || "").slice(0, 1000).trim();
+  if (!prompt) return res.status(400).json({ error: "Describe la imagen que quieres." });
+  try {
+    const r = await fetch(AI_IMAGEN_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${AI_IMAGEN_KEY}` },
+      body: JSON.stringify({ model: AI_IMAGEN_MODEL || "gpt-image-1", prompt, n: 1, size: "1024x1024" }),
+      signal: AbortSignal.timeout(90000),
+    });
+    if (!r.ok) {
+      const t = await r.text().catch(() => "");
+      console.error("Error de imagen:", r.status, t.slice(0, 300));
+      return res.status(502).json({ error: explicarError(r.status, t) });
+    }
+    const d = await r.json();
+    const b64 = d.data?.[0]?.b64_json;
+    const url = d.data?.[0]?.url;
+    if (b64) return res.json({ imagen: `data:image/png;base64,${b64}` });
+    if (url && url.startsWith("https://")) return res.json({ imagen: url });
+    res.status(502).json({ error: "El proveedor no devolvió la imagen." });
+  } catch {
+    res.status(502).json({ error: "No pude generar la imagen. Intenta de nuevo." });
+  }
 });
 
 app.use((err, req, res, next) => {

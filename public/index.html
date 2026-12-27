@@ -38,7 +38,7 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-vis
 .principal{flex:1;min-width:0;display:flex;flex-direction:column;padding:12px 14px 14px;gap:8px;min-height:0}
 .top{display:flex;align-items:center;gap:10px}
 .marca{font-weight:800;letter-spacing:2px;background:linear-gradient(90deg,var(--verde),var(--cian));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
-#modo{margin-left:auto;background:var(--campo);border:1px solid var(--borde);border-radius:999px;padding:8px 12px;cursor:pointer}
+#modo{margin-left:auto;background:var(--campo);border:1px solid var(--borde);border-radius:999px;padding:8px 12px;cursor:pointer;max-width:55%}
 #modo option{background:#0b2318}
 #centro{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;width:100%;max-width:800px;margin:0 auto;padding:6px 4px}
 #inicio{margin:auto;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;animation:entrar .6s ease-out}
@@ -50,6 +50,7 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-vis
 .msg{max-width:min(92%,720px);display:flex;flex-direction:column;gap:6px;animation:subir .3s ease-out both}
 .msg.user{align-self:flex-end;align-items:flex-end}
 .msg.bot{align-self:flex-start}
+.etiqueta{font-size:11px;color:var(--suave);padding:0 6px}
 .burbuja{padding:11px 15px;border-radius:18px;line-height:1.55;overflow-wrap:anywhere;word-break:break-word}
 .user .burbuja{background:linear-gradient(135deg,#1f5c35,#10504a);white-space:pre-wrap}
 .bot .burbuja{background:var(--burbuja);border:1px solid var(--borde)}
@@ -59,11 +60,15 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-vis
 .burbuja ul,.burbuja ol{padding-left:1.4em;margin:.35em 0}
 .burbuja code{background:#031a10;border-radius:6px;padding:1px 6px;font-size:.92em}
 .burbuja a{color:var(--verde)}
+.imgGen{width:min(100%,420px);border-radius:16px;border:1px solid var(--borde);display:block}
 .codigo{background:#020c07;border:1px solid rgba(140,255,176,.2);border-radius:12px;margin:8px 0;overflow:hidden}
-.codigo .cab{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 4px 12px;font-size:12px;color:var(--suave);background:#06150d}
+.codigo .cab{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 6px 4px 12px;font-size:12px;color:var(--suave);background:#06150d;flex-wrap:wrap}
+.codigo .herr{display:flex;gap:6px;flex-wrap:wrap}
 .codigo .cab button{font-size:12px;padding:3px 10px}
 .codigo pre{padding:10px 12px 12px;overflow-x:auto;font-size:13px;line-height:1.45}
 .codigo pre code{background:none;padding:0}
+.salida{border-top:1px solid var(--borde);padding:8px 12px;font-size:13px;white-space:pre-wrap;color:#d6f5de;max-height:260px;overflow:auto}
+.marco{display:block;width:100%;border:0;background:#031a10;border-radius:0 0 12px 12px}
 .acciones{display:flex;flex-wrap:wrap;gap:6px}
 .acciones button{font-size:12px;padding:4px 10px;animation:entrar .3s ease-out}
 .escribiendo::after{content:"▍";color:var(--verde);margin-left:2px;animation:parpadeo 1s steps(2,start) infinite}
@@ -90,7 +95,7 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-vis
 .adj button{padding:0 6px;border:0;background:none;border-radius:6px}
 .fila-caja{display:flex;align-items:flex-end;gap:8px}
 .wrapMas{position:relative}
-#menu{position:absolute;bottom:50px;left:0;min-width:270px;background:#06150d;border:1px solid var(--borde);border-radius:16px;padding:6px;display:flex;flex-direction:column;gap:2px;box-shadow:0 12px 40px #000a;opacity:0;transform:translateY(8px) scale(.98);transform-origin:bottom left;pointer-events:none;transition:opacity .2s,transform .2s;z-index:5}
+#menu{position:absolute;bottom:50px;left:0;min-width:280px;max-height:62vh;overflow-y:auto;background:#06150d;border:1px solid var(--borde);border-radius:16px;padding:6px;display:flex;flex-direction:column;gap:2px;box-shadow:0 12px 40px #000a;opacity:0;transform:translateY(8px) scale(.98);transform-origin:bottom left;pointer-events:none;transition:opacity .2s,transform .2s;z-index:5}
 #menu.abierto{opacity:1;transform:none;pointer-events:auto}
 #menu button{border:0;border-radius:10px;text-align:left;padding:10px 12px;background:none;white-space:nowrap}
 #menu button:hover{background:#123a28}
@@ -101,6 +106,21 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-vis
 #enviar.parar{background:#ff8f8f}
 #voz.escuchando{background:#5a1d1d;border-color:#ff8f8f}
 #aviso{font-size:12px;color:var(--lima);min-height:1em;padding:0 6px}
+dialog.panel-dlg{background:#06150d;color:var(--texto);border:1px solid var(--borde);border-radius:20px;width:min(520px,92vw);max-height:85vh;padding:18px;box-shadow:0 20px 60px #000c}
+dialog.panel-dlg::backdrop{background:#000a}
+.cab-panel{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cab-panel h3{font-size:18px}
+.ayuda{color:var(--suave);font-size:13px;line-height:1.5;margin:6px 0}
+.lista-panel{display:flex;flex-direction:column;gap:6px;max-height:36vh;overflow:auto;margin:8px 0}
+.dato{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--campo);border:1px solid var(--borde);border-radius:12px;padding:8px 10px;font-size:14px}
+.dato span{word-break:break-word}
+.dato .acc{display:flex;gap:6px;flex-shrink:0}
+.dato button{padding:4px 10px;font-size:13px}
+.form-panel{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.form-panel .fila{justify-content:flex-end}
+.campo{width:100%;background:var(--campo);border:1px solid var(--borde);border-radius:12px;padding:9px 12px}
+textarea.campo{resize:vertical}
+.campo:focus{outline:none;border-color:var(--verde)}
 @media (max-width:760px){
   #app{padding:8px}
   .side{position:fixed;top:8px;bottom:8px;left:8px;width:min(300px,86vw);z-index:10;transform:translateX(calc(-100% - 24px));background:#06150d;box-shadow:0 0 40px #000c}
@@ -130,12 +150,7 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-vis
     <header class="top">
       <button type="button" id="abrirLista" class="icono soloMovil" aria-label="Abrir historial">☰</button>
       <span class="marca">◎ NEXORA AI</span>
-      <select id="modo" aria-label="Modo de NEXORA">
-        <option value="general">💬 General</option>
-        <option value="gamer">🎮 Gamer</option>
-        <option value="programacion">💻 Programación</option>
-        <option value="estudio">📚 Estudio</option>
-      </select>
+      <select id="modo" aria-label="Modo de NEXORA"></select>
     </header>
 
     <div id="centro">
@@ -155,8 +170,15 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-vis
           <div id="menu" role="menu">
             <button type="button" role="menuitem" id="m-archivo">📎 Adjuntar archivo</button>
             <button type="button" role="menuitem" id="m-foto">📷 Tomar foto</button>
+            <button type="button" role="menuitem" id="m-imagen" hidden>🎨 Generar imagen</button>
+            <button type="button" role="menuitem" id="m-agentes" aria-checked="false">👥 Equipo de agentes</button>
+            <button type="button" role="menuitem" id="m-buscar" aria-checked="false" hidden>🌐 Buscar en internet</button>
+            <button type="button" role="menuitem" id="m-comparar" aria-checked="false" hidden>⚖️ Comparar 2 modelos</button>
             <button type="button" role="menuitem" id="m-razonar" aria-checked="false">💡 Razonar más a fondo</button>
+            <button type="button" role="menuitem" id="m-conversar" aria-checked="false" hidden>🎙️ Conversar por voz</button>
             <button type="button" role="menuitem" id="m-voz" aria-checked="false">🔊 Leer respuestas en voz alta</button>
+            <button type="button" role="menuitem" id="m-memoria">🧠 Memoria</button>
+            <button type="button" role="menuitem" id="m-asistentes">🤖 Mis asistentes</button>
             <button type="button" role="menuitem" id="m-copiar">📋 Copiar última respuesta</button>
             <button type="button" role="menuitem" id="m-limpiar">🧹 Vaciar este chat</button>
           </div>
@@ -172,16 +194,31 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-vis
   </main>
 </div>
 
+<dialog id="panel" class="panel-dlg"><div id="panelCuerpo"></div></dialog>
+
 <script>
 const $ = id => document.getElementById(id);
 const mensajesEl = $("mensajes"), centro = $("centro"), entrada = $("texto"), enviarBtn = $("enviar");
-const menu = $("menu"), mas = $("mas");
+const menu = $("menu"), mas = $("mas"), panel = $("panel"), panelCuerpo = $("panelCuerpo");
 
+// ---------- Preferencias, memoria y asistentes (se guardan en este navegador) ----------
 const MODOS_OK = ["general", "gamer", "programacion", "estudio"];
-const prefs = { modo: "general", razonar: false, voz: false };
+const prefs = { modo: "general", razonar: false, voz: false, buscar: false, comparar: false, agentes: false, conversar: false };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem("nexora-prefs") || "{}")); } catch {}
-if (!MODOS_OK.includes(prefs.modo)) prefs.modo = "general";
+const esModoPersonal = m => typeof m === "string" && m.startsWith("custom:");
+if (!MODOS_OK.includes(prefs.modo) && !esModoPersonal(prefs.modo)) prefs.modo = "general";
 const guardarPrefs = () => { try { localStorage.setItem("nexora-prefs", JSON.stringify(prefs)); } catch {} };
+
+function cargarLista(clave) {
+  try { const v = JSON.parse(localStorage.getItem(clave) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; }
+}
+function guardarLista(clave, v) {
+  try { localStorage.setItem(clave, JSON.stringify(v)); } catch { aviso("No pude guardar en este navegador."); }
+}
+let memoria = cargarLista("nexora-memoria").filter(x => typeof x === "string").slice(-30);
+let asistentes = cargarLista("nexora-asistentes").filter(a => a && a.id && a.nombre && a.prompt).slice(0, 10);
+let config = { modelos: [], busqueda: false, imagen: false };
+let escucharVoz = null;
 
 const IDEAS = {
   general: [["✍️ Redactar", "Ayúdame a escribir un mensaje amable para pedir disculpas"], ["🧠 Explicar", "Explícame la fotosíntesis con un ejemplo sencillo"], ["💡 Ideas", "Dame 5 ideas de negocio con poca inversión"], ["🌎 Viajar", "Plan de 3 días en Quito"]],
@@ -191,6 +228,7 @@ const IDEAS = {
 };
 const SALUDOS = { general: "¿En qué te ayudo hoy?", gamer: "¿Qué estás jugando?", programacion: "¿Qué código estás escribiendo?", estudio: "¿Qué quieres estudiar?" };
 
+// ---------- Chats ----------
 const nuevoChat = () => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), titulo: "Chat nuevo", mensajes: [], fecha: Date.now() });
 let chats = [];
 try { chats = JSON.parse(localStorage.getItem("nexora-chats") || "[]").filter(c => c && Array.isArray(c.mensajes)); } catch { chats = []; }
@@ -218,6 +256,16 @@ function setOcupado(v) {
   enviarBtn.setAttribute("aria-label", v ? "Detener respuesta" : "Enviar");
   ["nuevo", "borrar", "exportar", "modo", "m-limpiar"].forEach(id => $(id).disabled = v);
 }
+function el(tag, props = {}, ...hijos) {
+  const e = document.createElement(tag);
+  Object.assign(e, props);
+  e.append(...hijos);
+  return e;
+}
+function mensajeDeError(e) {
+  return e instanceof TypeError ? "No hay conexión con el servidor. Revisa tu internet." : (e.message || "Algo salió mal.");
+}
+function asistenteActual() { return asistentes.find(a => "custom:" + a.id === prefs.modo) || null; }
 
 // ---------- Markdown seguro (todo se escapa antes de convertir) ----------
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
@@ -242,12 +290,17 @@ function textoMd(t) {
   cerrarLista();
   return html;
 }
+const EJECUTABLES = ["js", "javascript", "python", "py"], PREVIABLES = ["html"];
 function md(t) {
   return t.split("```").map((p, i) => {
     if (i % 2 === 0) return textoMd(p);
     const m = p.match(/^([\w+#.-]*)\n([\s\S]*)$/);
     const lang = m ? m[1] : "", code = (m ? m[2] : p).replace(/\n$/, "");
-    return `<div class="codigo"><div class="cab"><span>${esc(lang || "código")}</span><button type="button" class="copiarCod">📋 Copiar</button></div><pre><code>${esc(code)}</code></pre></div>`;
+    const l = lang.toLowerCase();
+    let herr = '<button type="button" class="copiarCod">📋 Copiar</button>';
+    if (PREVIABLES.includes(l)) herr = '<button type="button" class="previaCod">👁️ Vista previa</button>' + herr;
+    if (EJECUTABLES.includes(l)) herr = '<button type="button" class="ejecutarCod">▶️ Ejecutar</button><button type="button" class="corregirCod" hidden>🔧 Corregir con IA</button>' + herr;
+    return `<div class="codigo" data-lang="${esc(l)}"><div class="cab"><span>${esc(lang || "código")}</span><span class="herr">${herr}</span></div><pre><code>${esc(code)}</code></pre><div class="salida" hidden></div></div>`;
   }).join("");
 }
 
@@ -256,11 +309,15 @@ function nodoMensaje(m, esUltimoBot) {
   const d = document.createElement("div");
   d.className = "msg " + (m.role === "user" ? "user" : "bot");
   d.setAttribute("data-raw", m.role === "user" ? (m.vista || m.content) : m.content);
+  if (m.role === "assistant" && m.modelo) d.appendChild(el("small", { className: "etiqueta", textContent: "🤖 " + m.modelo }));
   const b = document.createElement("div");
   b.className = "burbuja";
   if (m.role === "user") b.textContent = m.vista || m.content;
   else b.innerHTML = md(m.content);
   d.appendChild(b);
+  if (m.role === "assistant" && m.imagen && (m.imagen.startsWith("data:image/") || m.imagen.startsWith("https://"))) {
+    d.appendChild(el("img", { className: "imgGen", alt: m.content, src: m.imagen }));
+  }
   if (m.role === "assistant") {
     const a = document.createElement("div");
     a.className = "acciones";
@@ -289,6 +346,15 @@ function mostrar() {
   verLista();
   bajar();
 }
+function mostrarPensando() {
+  const d = document.createElement("div");
+  d.className = "msg bot";
+  d.innerHTML = '<div class="burbuja"><span class="puntos" aria-label="NEXORA está escribiendo"><i></i><i></i><i></i></span></div>';
+  $("inicio").hidden = true;
+  mensajesEl.appendChild(d);
+  bajar();
+  return d;
+}
 function pintarStream(burbuja, texto) {
   burbuja._texto = texto;
   if (rafPendiente) return;
@@ -301,6 +367,21 @@ function pintarStream(burbuja, texto) {
     bajar();
   });
 }
+function agregarUsuario(c, contenido, vista) {
+  if (!c.mensajes.length) c.titulo = (vista || "Chat").replace(/\s+/g, " ").slice(0, 42);
+  c.mensajes.push({ role: "user", content: contenido, vista, ts: Date.now() });
+  c.fecha = Date.now();
+  guardar();
+  mostrar();
+}
+function terminar(c, fallo) {
+  ctrl = null;
+  c.fecha = Date.now();
+  setOcupado(false);
+  guardar();
+  mostrar();
+  if (fallo) { mensajesEl.appendChild(burbujaError(fallo)); bajar(); }
+}
 
 // ---------- Envío y respuesta en tiempo real ----------
 function leerComoDataURL(archivo) {
@@ -311,23 +392,29 @@ function leerComoDataURL(archivo) {
     lector.readAsDataURL(archivo);
   });
 }
-async function responder(c, imagenes = []) {
+async function responder(c, imagenes = [], modelo = "") {
   setOcupado(true);
-  const burbuja = document.createElement("div");
-  burbuja.className = "msg bot";
-  burbuja.innerHTML = '<div class="burbuja"><span class="puntos" aria-label="NEXORA está escribiendo"><i></i><i></i><i></i></span></div>';
-  $("inicio").hidden = true;
-  mensajesEl.appendChild(burbuja);
-  bajar();
+  const burbuja = mostrarPensando();
   ctrl = new AbortController();
-  let full = "", fallo = "";
+  let full = "", fallo = "", ok = false;
   try {
     const datosImg = await Promise.all(imagenes.map(leerComoDataURL));
-    const mensajes = c.mensajes.slice(-11).map(m => ({ role: m.role, content: m.content }));
+    // Solo se envía hasta el último mensaje tuyo: así las respuestas comparadas no se mezclan.
+    const ultimo = c.mensajes.map(m => m.role).lastIndexOf("user");
+    const mensajes = c.mensajes.slice(0, ultimo + 1).slice(-11).map(m => ({ role: m.role, content: m.content }));
+    const personal = asistenteActual();
     const resp = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mensajes, razonar: prefs.razonar, modo: prefs.modo, imagenes: datosImg }),
+      body: JSON.stringify({
+        mensajes,
+        razonar: prefs.razonar,
+        modo: personal ? "personal" : (MODOS_OK.includes(prefs.modo) ? prefs.modo : "general"),
+        prompt: personal ? personal.prompt : "",
+        memoria,
+        modelo,
+        imagenes: datosImg,
+      }),
       signal: ctrl.signal,
     });
     if (!resp.ok) {
@@ -352,41 +439,140 @@ async function responder(c, imagenes = []) {
       }
     }
     if (!full.trim()) throw new Error("La IA no devolvió texto. Intenta de nuevo.");
-    c.mensajes.push({ role: "assistant", content: full, ts: Date.now() });
-    if (prefs.voz) leer(full);
+    c.mensajes.push({ role: "assistant", content: full, ts: Date.now(), modelo: modelo || undefined });
+    ok = true;
+    if (prefs.voz || prefs.conversar) leer(full);
   } catch (e) {
     if (e.name === "AbortError") {
-      if (full.trim()) c.mensajes.push({ role: "assistant", content: full + "\n\n*(respuesta detenida)*", ts: Date.now() });
+      if (full.trim()) c.mensajes.push({ role: "assistant", content: full + "\n\n*(respuesta detenida)*", ts: Date.now(), modelo: modelo || undefined });
     } else {
-      fallo = e instanceof TypeError ? "No hay conexión con el servidor. Revisa tu internet." : (e.message || "Algo salió mal.");
+      fallo = mensajeDeError(e);
     }
   } finally {
-    ctrl = null;
-    c.fecha = Date.now();
-    setOcupado(false);
-    guardar();
-    mostrar();
-    if (fallo) { mensajesEl.appendChild(burbujaError(fallo)); bajar(); }
+    terminar(c, fallo);
+  }
+  return ok;
+}
+async function enviarAgentes(texto) {
+  const c = actual;
+  agregarUsuario(c, texto, texto);
+  setOcupado(true);
+  mostrarPensando();
+  aviso("El equipo está trabajando: planifica, ejecuta y revisa...");
+  let fallo = "";
+  try {
+    const r = await fetch("/api/agentes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tarea: texto }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || `Error ${r.status}`);
+    const pasos = (d.pasos || []).map(p => `### ${p.agente}\n\n${p.texto}`).join("\n\n");
+    c.mensajes.push({ role: "assistant", content: `**Equipo de agentes**\n\n${pasos}\n\n### Resultado final\n\n${d.final}`, ts: Date.now() });
+    aviso("");
+  } catch (e) {
+    fallo = mensajeDeError(e);
+  } finally {
+    terminar(c, fallo);
+  }
+}
+async function generarImagen(prompt) {
+  if (!config.imagen) return aviso("La generación de imágenes aún no está configurada en el servidor.");
+  const c = actual;
+  agregarUsuario(c, "/imagen " + prompt, "🎨 " + prompt);
+  setOcupado(true);
+  mostrarPensando();
+  aviso("Creando tu imagen...");
+  let fallo = "";
+  try {
+    const r = await fetch("/api/imagen", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || `Error ${r.status}`);
+    c.mensajes.push({ role: "assistant", content: "Imagen: " + prompt, imagen: d.imagen, ts: Date.now() });
+    aviso("");
+  } catch (e) {
+    fallo = mensajeDeError(e);
+  } finally {
+    terminar(c, fallo);
+  }
+}
+async function leerEnlace(url) {
+  try {
+    const r = await fetch("/api/leer-url", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { aviso(d.error || "No pude leer el enlace."); return ""; }
+    return `Contenido de la página "${d.titulo}" (${d.url}):\n${d.texto}`;
+  } catch {
+    aviso("No pude leer el enlace.");
+    return "";
+  }
+}
+async function buscarWeb(q) {
+  try {
+    const r = await fetch("/api/buscar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ q }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.resultados?.length) { aviso(d.error || "No encontré resultados."); return ""; }
+    return "Resultados de búsqueda en internet (menciona las fuentes con su enlace):\n" +
+      d.resultados.map((x, i) => `${i + 1}. ${x.titulo} — ${x.url}\n${x.resumen}`).join("\n");
+  } catch {
+    aviso("No pude buscar en internet.");
+    return "";
   }
 }
 async function enviar(texto) {
   if (ocupado) return;
+  if (/^\/imagen\s+/i.test(texto)) return generarImagen(texto.replace(/^\/imagen\s+/i, "").trim());
+  const recuerdo = texto.match(/^recuerda que\s+([\s\S]+)/i);
+  if (recuerdo) {
+    memoria = [...memoria, recuerdo[1].trim().slice(0, 300)].slice(-30);
+    guardarLista("nexora-memoria", memoria);
+  }
   const c = actual;
   const adj = pendientes;
+  if (prefs.agentes && texto && !adj.length) return enviarAgentes(texto);
   pendientes = [];
   pintarAdjuntos();
+
+  const extras = [], vistas = [];
+  if (texto) {
+    const url = (texto.match(/https?:\/\/[^\s<>"]+/) || [])[0];
+    if (url) {
+      aviso("Leyendo el enlace...");
+      const pagina = await leerEnlace(url.replace(/[.,;:!?)\]]+$/, ""));
+      if (pagina) { extras.push(pagina); vistas.push("🔗 " + url); }
+    }
+    if (prefs.buscar && config.busqueda) {
+      aviso("Buscando en internet...");
+      const res = await buscarWeb(texto);
+      if (res) { extras.push(res); vistas.push("🌐 búsqueda en internet"); }
+    }
+  }
   const imagenes = adj.filter(p => p.imagen).map(p => p.imagen);
   const partes = [texto || (adj.length ? "Revisa lo que te adjunto." : "")];
   adj.forEach(p => partes.push(p.imagen ? `[Imagen adjunta: ${p.nombre}]` : `Archivo ${p.nombre}:\n${p.texto}`));
+  partes.push(...extras);
   const contenido = partes.filter(Boolean).join("\n\n");
   if (!contenido) return;
-  const vista = [texto, ...adj.map(p => (p.imagen ? "🖼️ " : "📄 ") + p.nombre)].filter(Boolean).join("\n");
-  if (!c.mensajes.length) c.titulo = (texto || adj[0]?.nombre || "Chat").slice(0, 42);
-  c.mensajes.push({ role: "user", content: contenido, vista, ts: Date.now() });
-  c.fecha = Date.now();
-  guardar();
-  mostrar();
-  await responder(c, imagenes);
+  const vista = [texto, ...adj.map(p => (p.imagen ? "🖼️ " : "📄 ") + p.nombre), ...vistas].filter(Boolean).join("\n");
+  agregarUsuario(c, contenido, vista);
+  aviso(recuerdo ? "Guardado en tu memoria." : "");
+
+  const comparar = prefs.comparar && config.modelos.length >= 2;
+  const ok = await responder(c, imagenes, comparar ? config.modelos[0] : "");
+  if (comparar && ok) await responder(c, [], config.modelos[1]);
 }
 function mandar() {
   if (ocupado) return;
@@ -434,13 +620,101 @@ function leer(texto) {
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").slice(0, 4000);
   const u = new SpeechSynthesisUtterance(limpio);
   u.lang = "es-ES";
+  // En modo conversación, al terminar de hablar vuelve a escuchar.
+  u.onend = () => { if (prefs.conversar && escucharVoz) escucharVoz(); };
   speechSynthesis.speak(u);
 }
+
+// ---------- Código: ejecutar, vista previa y corregir ----------
+let pyPromesa = null;
+const PY_BASE = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+function cargarPython() {
+  if (!pyPromesa) {
+    pyPromesa = new Promise((ok, fail) => {
+      const s = document.createElement("script");
+      s.src = PY_BASE + "pyodide.js";
+      s.onload = async () => { try { ok(await loadPyodide({ indexURL: PY_BASE })); } catch (e) { fail(e); } };
+      s.onerror = () => fail(new Error("No pude cargar Python. Revisa tu internet."));
+      document.head.appendChild(s);
+    });
+    pyPromesa.catch(() => { pyPromesa = null; });
+  }
+  return pyPromesa;
+}
+function marco(html, alto) {
+  const f = document.createElement("iframe");
+  f.className = "marco";
+  f.setAttribute("sandbox", "allow-scripts");
+  f.style.height = alto + "px";
+  f.srcdoc = html;
+  return f;
+}
+// El código JS corre dentro de un iframe aislado (sin acceso a tus datos ni a la página).
+function codigoJs(codigo) {
+  const seguro = codigo.replace(/<\/script/gi, "<\\/script");
+  return '<!doctype html><html><body style="margin:0;background:#031a10;color:#d6f5de;font:13px ui-monospace,monospace">' +
+    '<pre id="o" style="margin:0;padding:10px;white-space:pre-wrap"></pre><script>' +
+    'var buf="";var o=document.getElementById("o");' +
+    'function out(t){buf+=t+"\\n";o.textContent=buf;parent.postMessage({nexoraSalida:buf},"*")}' +
+    'function fmt(a){return typeof a==="object"?JSON.stringify(a):String(a)}' +
+    'console.log=function(){out(Array.from(arguments).map(fmt).join(" "))};console.error=console.log;console.warn=console.log;' +
+    'window.onerror=function(m,s,l){out("Error: "+m+" (línea "+l+")")};' +
+    'try{\n' + seguro + '\n}catch(e){out("Error: "+e.message)}' +
+    '<\/script></body></html>';
+}
+async function ejecutarPython(bloque, codigo) {
+  const salida = bloque.querySelector(".salida");
+  salida.textContent = "Cargando Python en tu navegador (la primera vez tarda un poco)...";
+  let out = "";
+  try {
+    const py = await cargarPython();
+    py.setStdout({ batched: s => { out += s + "\n"; } });
+    py.setStderr({ batched: s => { out += s + "\n"; } });
+    await py.runPythonAsync(codigo);
+  } catch (e) {
+    out += String(e.message || e);
+  }
+  salida.textContent = out.trim() || "(Se ejecutó sin salida)";
+  bloque.dataset.salida = salida.textContent;
+}
+function ejecutarCodigo(bloque) {
+  const lang = bloque.dataset.lang, codigo = bloque.querySelector("code").textContent;
+  const salida = bloque.querySelector(".salida");
+  salida.hidden = false;
+  bloque.querySelector(".corregirCod").hidden = false;
+  if (lang === "python" || lang === "py") return ejecutarPython(bloque, codigo);
+  salida.replaceChildren(marco(codigoJs(codigo), 170));
+}
+function previa(bloque) {
+  const salida = bloque.querySelector(".salida");
+  salida.hidden = false;
+  salida.replaceChildren(marco(bloque.querySelector("code").textContent, 260));
+}
+function corregir(bloque) {
+  if (ocupado) return;
+  const lang = bloque.dataset.lang || "código", codigo = bloque.querySelector("code").textContent;
+  const resultado = (bloque.dataset.salida || "(sin salida)").slice(0, 1500);
+  entrada.value = `Este código (${lang}) no funciona bien. Corrígelo, explica qué estaba mal y dame la versión completa.\n\n\`\`\`${lang}\n${codigo}\n\`\`\`\n\nResultado o error:\n${resultado}`;
+  autoAltura();
+  mandar();
+}
+// Recibe la salida que el iframe envía (para poder corregir el código después).
+window.addEventListener("message", e => {
+  const d = e.data;
+  if (!d || typeof d.nexoraSalida !== "string") return;
+  document.querySelectorAll(".codigo iframe").forEach(f => {
+    if (f.contentWindow === e.source) f.closest(".codigo").dataset.salida = d.nexoraSalida;
+  });
+});
+
 mensajesEl.addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b) return;
-  const msg = b.closest(".msg");
-  if (b.classList.contains("copiarCod")) return copiar(b.closest(".codigo").querySelector("code").textContent, b);
+  const msg = b.closest(".msg"), bloque = b.closest(".codigo");
+  if (b.classList.contains("copiarCod")) return copiar(bloque.querySelector("code").textContent, b);
+  if (b.classList.contains("ejecutarCod")) return ejecutarCodigo(bloque);
+  if (b.classList.contains("previaCod")) return previa(bloque);
+  if (b.classList.contains("corregirCod")) return corregir(bloque);
   if (b.classList.contains("copiarMsg")) return copiar(msg.getAttribute("data-raw") || "", b);
   if (b.classList.contains("escucharMsg")) return leer(msg.getAttribute("data-raw") || "");
   if (b.classList.contains("regenerar")) return regenerar();
@@ -488,24 +762,48 @@ $("archivos").onchange = e => recibir(e.target);
 $("camara").onchange = e => recibir(e.target);
 
 // ---------- Menú "+" ----------
+const TOGGLES = {
+  "m-razonar": ["razonar", "💡 Razonar más a fondo"],
+  "m-voz": ["voz", "🔊 Leer respuestas en voz alta"],
+  "m-agentes": ["agentes", "👥 Equipo de agentes"],
+  "m-buscar": ["buscar", "🌐 Buscar en internet"],
+  "m-comparar": ["comparar", "⚖️ Comparar 2 modelos"],
+  "m-conversar": ["conversar", "🎙️ Conversar por voz"],
+};
 function pintarMenu() {
-  $("m-razonar").setAttribute("aria-checked", String(prefs.razonar));
-  $("m-razonar").textContent = (prefs.razonar ? "✅ " : "") + "💡 Razonar más a fondo";
-  $("m-voz").setAttribute("aria-checked", String(prefs.voz));
-  $("m-voz").textContent = (prefs.voz ? "✅ " : "") + "🔊 Leer respuestas en voz alta";
+  for (const [id, [clave, texto]] of Object.entries(TOGGLES)) {
+    const b = $(id);
+    b.setAttribute("aria-checked", String(!!prefs[clave]));
+    b.textContent = (prefs[clave] ? "✅ " : "") + texto;
+  }
+  $("m-buscar").hidden = !config.busqueda;
+  $("m-comparar").hidden = config.modelos.length < 2;
+  $("m-imagen").hidden = !config.imagen;
+  $("m-conversar").hidden = !escucharVoz;
+}
+for (const [id, [clave]] of Object.entries(TOGGLES)) {
+  $(id).onclick = () => {
+    prefs[clave] = !prefs[clave];
+    guardarPrefs();
+    pintarMenu();
+    if (clave === "voz" && !prefs.voz && "speechSynthesis" in window) speechSynthesis.cancel();
+    if (clave === "conversar") {
+      if (!prefs.conversar) { if ("speechSynthesis" in window) speechSynthesis.cancel(); aviso("Modo conversación desactivado."); }
+      else { aviso("Modo conversación: habla y te respondo en voz alta."); if (!ocupado && escucharVoz) escucharVoz(); }
+    }
+    if (clave === "razonar") aviso(prefs.razonar ? "Razonar activado: respuestas más pensadas." : "");
+    if (clave === "buscar") aviso(prefs.buscar ? "Búsqueda en internet activada." : "");
+    if (clave === "comparar") aviso(prefs.comparar ? "Compararé dos modelos en cada pregunta." : "");
+    if (clave === "agentes") aviso(prefs.agentes ? "Equipo de agentes activado: planifica, ejecuta y revisa." : "");
+  };
 }
 mas.onclick = e => { e.stopPropagation(); abrirMenu(!menu.classList.contains("abierto")); };
 document.addEventListener("click", e => { if (!menu.contains(e.target) && e.target !== mas) abrirMenu(false); });
 $("m-archivo").onclick = () => { abrirMenu(false); $("archivos").click(); };
 $("m-foto").onclick = () => { abrirMenu(false); $("camara").click(); };
-$("m-razonar").onclick = () => {
-  prefs.razonar = !prefs.razonar; guardarPrefs(); pintarMenu();
-  aviso(prefs.razonar ? "Razonar activado: respuestas más pensadas." : "");
-};
-$("m-voz").onclick = () => {
-  prefs.voz = !prefs.voz; guardarPrefs(); pintarMenu();
-  if (!prefs.voz && "speechSynthesis" in window) speechSynthesis.cancel();
-};
+$("m-imagen").onclick = () => { abrirMenu(false); entrada.value = "/imagen "; autoAltura(); entrada.focus(); };
+$("m-memoria").onclick = () => { abrirMenu(false); abrirPanel("memoria"); };
+$("m-asistentes").onclick = () => { abrirMenu(false); abrirPanel("asistentes"); };
 $("m-copiar").onclick = () => {
   abrirMenu(false);
   const u = [...actual.mensajes].reverse().find(m => m.role === "assistant");
@@ -518,14 +816,103 @@ $("m-limpiar").onclick = () => {
   actual.mensajes = []; actual.titulo = "Chat nuevo"; guardar(); mostrar();
 };
 
+// ---------- Paneles: memoria y mis asistentes ----------
+function abrirPanel(tipo) {
+  if (tipo === "memoria") pintarMemoria(); else pintarAsistentes();
+  if (!panel.open) panel.showModal();
+}
+function cerrarPanel() { panel.close(); }
+function cabeceraPanel(titulo) {
+  return el("div", { className: "cab-panel" },
+    el("h3", { textContent: titulo }),
+    el("button", { type: "button", className: "icono", textContent: "✕", title: "Cerrar", onclick: cerrarPanel }));
+}
+function pintarMemoria() {
+  const lista = el("div", { className: "lista-panel" });
+  if (!memoria.length) lista.append(el("p", { className: "ayuda", textContent: "Aún no hay nada guardado." }));
+  memoria.forEach((m, i) => lista.append(el("div", { className: "dato" },
+    el("span", { textContent: m }),
+    el("button", { type: "button", textContent: "✕", onclick: () => {
+      memoria = memoria.filter((_, j) => j !== i);
+      guardarLista("nexora-memoria", memoria);
+      pintarMemoria();
+    } }))));
+  const input = el("input", { className: "campo", type: "text", placeholder: "Ej.: Mi juego favorito es Free Fire", maxLength: 300 });
+  const form = el("form", { className: "form-panel", onsubmit: e => {
+    e.preventDefault();
+    const t = input.value.trim();
+    if (!t) return;
+    memoria = [...memoria, t].slice(-30);
+    guardarLista("nexora-memoria", memoria);
+    pintarMemoria();
+  } }, input, el("div", { className: "fila" }, el("button", { type: "submit", className: "primario", textContent: "Guardar" })));
+  panelCuerpo.replaceChildren(
+    cabeceraPanel("🧠 Memoria"),
+    el("p", { className: "ayuda", textContent: "NEXORA usa estos datos para responderte mejor. También puedes escribir «recuerda que…» en el chat." }),
+    lista, form);
+}
+function usarAsistente(id) {
+  prefs.modo = "custom:" + id;
+  guardarPrefs();
+  pintarModos();
+  pintarInicio();
+  cerrarPanel();
+  const a = asistenteActual();
+  aviso(a ? "Asistente: " + a.nombre : "");
+}
+function pintarAsistentes() {
+  const lista = el("div", { className: "lista-panel" });
+  if (!asistentes.length) lista.append(el("p", { className: "ayuda", textContent: "Crea un asistente con tus propias instrucciones, por ejemplo: «Eres mi coach de Free Fire, da consejos cortos»." }));
+  asistentes.forEach(a => lista.append(el("div", { className: "dato" },
+    el("span", { textContent: "🤖 " + a.nombre }),
+    el("span", { className: "acc" },
+      el("button", { type: "button", textContent: "Usar", onclick: () => usarAsistente(a.id) }),
+      el("button", { type: "button", textContent: "✕", onclick: () => {
+        asistentes = asistentes.filter(x => x.id !== a.id);
+        guardarLista("nexora-asistentes", asistentes);
+        if (prefs.modo === "custom:" + a.id) { prefs.modo = "general"; guardarPrefs(); }
+        pintarModos();
+        pintarInicio();
+        pintarAsistentes();
+      } })))));
+  const nombre = el("input", { className: "campo", type: "text", placeholder: "Nombre (ej.: Coach de Free Fire)", maxLength: 40 });
+  const instr = el("textarea", { className: "campo", rows: 4, placeholder: "Instrucciones: cómo debe responder, qué sabe y qué tono usar", maxLength: 2000 });
+  const form = el("form", { className: "form-panel", onsubmit: e => {
+    e.preventDefault();
+    const n = nombre.value.trim(), p = instr.value.trim();
+    if (!n || !p) return (n ? instr : nombre).focus();
+    if (asistentes.length >= 10) return;
+    asistentes = [...asistentes, { id: Date.now().toString(36), nombre: n.slice(0, 40), prompt: p.slice(0, 2000) }];
+    guardarLista("nexora-asistentes", asistentes);
+    pintarModos();
+    pintarAsistentes();
+  } }, nombre, instr, el("div", { className: "fila" }, el("button", { type: "submit", className: "primario", textContent: "Crear asistente" })));
+  panelCuerpo.replaceChildren(
+    cabeceraPanel("🤖 Mis asistentes"),
+    lista,
+    form);
+}
+
 // ---------- Modo e ideas ----------
+function pintarModos() {
+  const sel = $("modo");
+  sel.textContent = "";
+  [["general", "💬 General"], ["gamer", "🎮 Gamer"], ["programacion", "💻 Programación"], ["estudio", "📚 Estudio"]]
+    .forEach(([v, t]) => sel.appendChild(new Option(t, v)));
+  asistentes.forEach(a => sel.appendChild(new Option("🤖 " + a.nombre, "custom:" + a.id)));
+  if (![...sel.options].some(o => o.value === prefs.modo)) { prefs.modo = "general"; guardarPrefs(); }
+  sel.value = prefs.modo;
+}
 function pintarInicio() {
   const h = new Date().getHours();
   const saludo = h < 5 || h >= 19 ? "Buenas noches" : h < 12 ? "Buenos días" : "Buenas tardes";
-  $("saludo").textContent = `${saludo}. ${SALUDOS[prefs.modo]}`;
+  const personal = asistenteActual();
+  const base = MODOS_OK.includes(prefs.modo) ? prefs.modo : null;
+  $("saludo").textContent = personal ? `${saludo}. ${personal.nombre}, listo para ayudarte.` : `${saludo}. ${SALUDOS[base]}`;
+  const ideas = base ? IDEAS[base] : [["✍️ Empezar", "Hola, ¿qué puedes hacer por mí?"], ["💡 Ideas", "Dame 5 ideas para empezar mi día"]];
   const caja = $("ideas");
   caja.textContent = "";
-  IDEAS[prefs.modo].forEach(([etq, txt]) => {
+  ideas.forEach(([etq, txt]) => {
     const b = document.createElement("button");
     b.type = "button";
     b.textContent = etq;
@@ -533,7 +920,6 @@ function pintarInicio() {
     caja.appendChild(b);
   });
 }
-$("modo").value = prefs.modo;
 $("modo").onchange = e => {
   prefs.modo = e.target.value; guardarPrefs(); pintarInicio();
   aviso("Modo: " + e.target.selectedOptions[0].textContent);
@@ -595,30 +981,32 @@ $("exportar").onclick = () => {
 $("abrirLista").onclick = () => $("lateral").classList.add("abierto");
 $("cerrarLista").onclick = cerrarLateral;
 
-// ---------- Dictado por voz (si el navegador lo soporta) ----------
+// ---------- Dictado y conversación por voz (si el navegador lo soporta) ----------
 const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (Reco) {
   const voz = $("voz"), r = new Reco();
   let grabando = false;
   r.lang = "es-ES";
   r.interimResults = false;
+  const parar = () => { grabando = false; voz.classList.remove("escuchando"); voz.textContent = "🎤"; };
   r.onresult = e => {
     const t = Array.from(e.results).map(x => x[0].transcript).join(" ");
     entrada.value = (entrada.value ? entrada.value + " " : "") + t;
     autoAltura();
+    if (prefs.conversar) mandar();
   };
-  const parar = () => { grabando = false; voz.classList.remove("escuchando"); voz.textContent = "🎤"; };
   r.onend = parar;
   r.onerror = e => {
     parar();
     if (e.error !== "no-speech" && e.error !== "aborted") aviso("No pude usar el micrófono. Revisa el permiso del navegador.");
   };
-  voz.hidden = false;
-  voz.onclick = () => {
-    if (grabando) return r.stop();
+  escucharVoz = () => {
+    if (grabando || ocupado) return;
     try { r.start(); grabando = true; voz.classList.add("escuchando"); voz.textContent = "⏹️"; }
     catch { aviso("Espera un momento y vuelve a intentar."); }
   };
+  voz.hidden = false;
+  voz.onclick = () => { if (grabando) r.stop(); else escucharVoz(); };
 }
 
 // ---------- Entrada de texto ----------
@@ -634,11 +1022,19 @@ window.addEventListener("online", () => aviso("Conexión restablecida."));
 
 // ---------- Inicio ----------
 pintarMenu();
+pintarModos();
 pintarInicio();
 pintarAdjuntos();
 setOcupado(false);
 mostrar();
 autoAltura();
+fetch("/api/config")
+  .then(r => (r.ok ? r.json() : null))
+  .then(c => {
+    if (c) config = { modelos: Array.isArray(c.modelos) ? c.modelos : [], busqueda: !!c.busqueda, imagen: !!c.imagen };
+    pintarMenu();
+  })
+  .catch(() => {});
 </script>
 </body>
 </html>
