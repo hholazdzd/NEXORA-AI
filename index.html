@@ -4,117 +4,379 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NEXORA AI</title>
+<meta name="claude:search" content="NEXORA AI es un chat asistente para videojuegos y programación que responde con Claude. Tiene diseño oscuro con brillo verde, historial de chats, adjuntos, dictado, razonamiento, búsqueda web y botón para copiar código.">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:#0b0b16;color:#eef;font-family:system-ui,sans-serif;height:100vh;height:100dvh;display:flex;justify-content:center}
-  main{width:100%;max-width:640px;display:flex;flex-direction:column;padding:12px;gap:10px}
-  h1{text-align:center;color:#00f0ff;text-shadow:0 0 12px #00f0ff;letter-spacing:3px}
-  header p{text-align:center;color:#c9a6ff;font-size:14px}
-  #chat{flex:1;overflow-y:auto;border:1px solid #7b2cff;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
-  .msg{padding:10px 14px;border-radius:14px;max-width:85%;white-space:pre-wrap;line-height:1.4;overflow-wrap:anywhere}
-  .bot{background:#1b1b33;align-self:flex-start}
-  .user{background:#7b2cff;align-self:flex-end}
-  #botones{display:flex;flex-wrap:wrap;gap:6px}
-  button{background:#14142a;color:#00f0ff;border:1px solid #00f0ff;border-radius:20px;padding:8px 14px;cursor:pointer}
-  form{display:flex;gap:8px}
-  input{flex:1;min-width:0;background:#14142a;color:#fff;border:1px solid #7b2cff;border-radius:20px;padding:12px;font-size:16px}
+  [hidden]{display:none!important}
+  body{height:100vh;height:100dvh;overflow:hidden;color:#eef5ef;font-family:system-ui,sans-serif;background:radial-gradient(circle at 8% 8%,#3d5a2a 0,transparent 32%),radial-gradient(circle at 45% 100%,#143c36 0,transparent 45%),#050807}
+  #app{display:flex;gap:12px;height:100%;padding:12px}
+  .panel{background:#07100dcc;border:1px solid #8cffb022;border-radius:22px}
+  main{flex:1;min-width:0;display:flex;flex-direction:column;padding:14px;gap:10px}
+  aside{width:270px;display:flex;flex-direction:column;gap:10px;padding:14px;min-height:0}
+  button,input,textarea{font:inherit;color:inherit}
+  button{background:#0c1712;border:1px solid #8cffb02e;border-radius:999px;padding:8px 14px;cursor:pointer;font-size:14px}
+  button:hover{border-color:#6dff8f}
+  button:focus-visible,textarea:focus-visible{outline:2px solid #6dff8f;outline-offset:2px}
+  button:disabled{opacity:.45;cursor:default}
+  .fila{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .marca{font-weight:700;letter-spacing:2px}
+  .orbe{border-radius:50%;background:conic-gradient(from 0deg,#0000,#6dff8f,#19d3c5,#0000 75%,#c6ff5e,#0000);-webkit-mask:radial-gradient(circle,#0000 32%,#000 36%);mask:radial-gradient(circle,#0000 32%,#000 36%);width:84px;height:84px;animation:giro 8s linear infinite}
+  @keyframes giro{to{transform:rotate(1turn)}}
+  @media (prefers-reduced-motion:reduce){.orbe{animation:none}}
+  #centro{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;width:100%;max-width:760px;margin:0 auto}
+  #inicio{margin:auto;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+  #saludo{font-size:clamp(20px,4vw,28px);font-weight:600}
+  #ideas{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  .msg{padding:10px 14px;border-radius:18px;max-width:88%;white-space:pre-wrap;line-height:1.5;overflow-wrap:anywhere;flex-shrink:0}
+  .bot{background:#0e1a15;border:1px solid #8cffb01f;align-self:flex-start}
+  .user{background:linear-gradient(135deg,#1f5c35,#10504a);align-self:flex-end}
+  .msg a{color:#8cffb0;display:block;font-size:13px}
+  .codigo{background:#020403;border:1px solid #8cffb033;border-radius:12px;margin:6px 0;overflow:hidden}
+  .codigo button{display:block;margin:6px 6px 0 auto;padding:4px 10px;font-size:12px}
+  .codigo pre{padding:8px 12px 12px;overflow-x:auto;white-space:pre;font-size:13px}
+  #caja{width:100%;max-width:760px;margin:0 auto;border:1px solid #8cffb044;border-radius:22px;background:#0a1410;padding:12px;display:flex;flex-direction:column;gap:8px}
+  textarea{width:100%;background:none;border:0;resize:none;font-size:16px;min-height:48px;max-height:140px}
+  .herr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  button[aria-pressed=true]{background:#1f5c35;border-color:#6dff8f}
+  #enviar{margin-left:auto;width:42px;height:42px;padding:0;border:0;background:linear-gradient(135deg,#c6ff5e,#19d3c5);color:#04130c;font-size:18px}
+  #adjuntos{display:flex;flex-wrap:wrap;gap:6px}
+  #adjuntos button{font-size:12px}
+  #aviso{font-size:12px;color:#c6ff5e}
+  #lista{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+  #lista h2{font-size:13px;font-weight:500;opacity:.7;margin-top:6px}
+  #lista button{text-align:left;width:100%;border-radius:14px;padding:11px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
+  #lista button[aria-current=true]{border-color:#6dff8f;background:#12261c}
+  #menu{display:none}
+  @media (max-width:720px){
+    #app{padding:8px}
+    #menu{display:block}
+    aside{display:none;position:fixed;inset:8px 8px 8px auto;width:min(290px,85vw);background:#07100d;z-index:2}
+    aside.abierto{display:flex}
+  }
 </style>
 </head>
 <body>
-<main>
-  <header><h1>NEXORA AI</h1><p>Tu asistente gamer 🎮</p></header>
-  <div id="chat" aria-live="polite"></div>
-  <div id="botones"></div>
-  <form id="form">
-    <input id="texto" placeholder="Escribe tu pregunta..." autocomplete="off">
-    <button>Enviar</button>
-  </form>
-</main>
+<div id="app">
+  <main class="panel">
+    <div class="fila">
+      <span class="marca">◎ NEXORA AI</span>
+      <button type="button" id="menu">☰ Chats</button>
+    </div>
+    <div id="centro">
+      <div id="inicio">
+        <div class="orbe" aria-hidden="true"></div>
+        <p id="saludo"></p>
+        <div id="ideas"></div>
+      </div>
+      <div id="chat" aria-live="polite" style="display:contents"></div>
+    </div>
+    <form id="caja">
+      <div id="adjuntos"></div>
+      <textarea id="texto" rows="2" placeholder="✨ Escribe tu pregunta y NEXORA te ayuda..." aria-label="Tu mensaje"></textarea>
+      <div class="herr">
+        <button type="button" id="adjuntar" aria-label="Adjuntar archivo">📎</button>
+        <button type="button" id="foto" aria-label="Tomar foto">📷</button>
+        <button type="button" id="razonar" aria-pressed="false">💡 Razonar</button>
+        <button type="button" id="buscar" aria-pressed="false" hidden>🔎 Buscar en la web</button>
+        <button type="button" id="voz" aria-label="Grabar voz" hidden>🎤</button>
+        <button id="enviar" aria-label="Enviar">➤</button>
+      </div>
+      <div id="aviso" role="status"></div>
+      <input type="file" id="camara" accept="image/*" capture="environment" hidden>
+      <input type="file" id="archivos" multiple accept="image/jpeg,image/png,image/webp,image/gif,text/*,.lua,.luau,.js,.ts,.py,.java,.c,.cpp,.h,.cs,.json,.md,.csv,.html,.css,.xml,.yml,.yaml,.log" hidden>
+    </form>
+  </main>
+  <aside class="panel" id="lateral">
+    <div class="fila"><strong>Historial</strong><button type="button" id="nuevo">＋ Nuevo chat</button></div>
+    <div id="lista"></div>
+    <button type="button" id="borrar">🗑️ Borrar este chat</button>
+  </aside>
+</div>
 <script>
-// Usa el modelo de IA de /api/chat; si no está disponible, usa respuestas preparadas.
-const historial = [];
-const temas = [
-  { claves: ["punteria","apuntar","aim"], respuestas: [
-    "🎯 Deja la mira a la altura de la cabeza mientras caminas.",
-    "🎯 Usa la misma sensibilidad varios días seguidos para crear memoria muscular.",
-    "🎯 Practica 10 minutos en el campo de entrenamiento antes de jugar."] },
-  { claves: ["recomienda","recomiendame","recomendacion","que juego","que juego juego"], respuestas: [
-    "🕹️ En celular: Stumble Guys, Brawl Stars o Mobile Legends.",
-    "🕹️ En PC modesta: Stardew Valley, Terraria o Hollow Knight.",
-    "🕹️ Para jugar con amigos: Minecraft o Rocket League."] },
-  { claves: ["nombre","clan","nick"], respuestas: null },
-  { claves: ["lag","fps","rendimiento","lento"], respuestas: [
-    "⚡ Baja sombras y efectos: son lo que más suele pesar.",
-    "⚡ Cierra las otras aplicaciones antes de jugar.",
-    "⚡ Si el problema es el internet, acércate al router o usa cable."] },
-  { claves: ["jefe","nivel","estrategia","truco"], respuestas: [
-    "🧠 Observa los ataques del jefe antes de atacar: casi siempre siguen un patrón.",
-    "🧠 Guarda tus mejores objetos para la última fase.",
-    "🧠 Si llevas muchos intentos, descansa 5 minutos y vuelve."] },
-  { claves: ["hola","buenas","hey"], respuestas: ["¡Hola, gamer! ¿Qué estás jugando?"] }
-];
+const PERSONALIDAD = `Eres NEXORA AI, un asistente gamer y de programación.
+Hablas en español, con energía y claridad, y explicas paso a paso.
+Te especializas en:
+- Videojuegos: guías, estrategias, rendimiento y desarrollo (Luau, C#, C++, GDScript, Verse, shaders).
+- Lenguajes generales, web, scripting, bases de datos, configuración y lenguajes esotéricos o históricos.
+- Bajo nivel: ensamblador, bytecode, representaciones intermedias, compiladores, kernels y hardware.
+- Android, Apple/iOS, redes, inteligencia artificial y ciencia de datos.
+- Ingeniería inversa, depuración y análisis de malware con fines de aprendizaje y defensa (Ghidra, IDA, x64dbg, Frida, YARA y similares).
+Escribe siempre el código dentro de bloques con tres comillas invertidas.
+No ayudas a hacer trampas en juegos en línea, evadir anti-cheat, piratear ni crear malware.
+Si no estás seguro de algo, dilo; no inventes.`;
+const $ = id => document.getElementById(id);
+const chat = $("chat"), entrada = $("texto"), borrar = $("borrar");
+const iaLista = window.claude?.use ? window.claude.use("sample") : Promise.resolve(null);
+let ocupado = false, razonar = false, buscar = false;
 
-const azar = lista => lista[Math.floor(Math.random() * lista.length)];
-const limpiar = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const crear = () => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), titulo: "Chat nuevo", mensajes: [], fecha: Date.now() });
+let chats = [];
+try {
+  chats = JSON.parse(localStorage.getItem("nexora-chats") || "[]").filter(c => c && Array.isArray(c.mensajes));
+} catch {}
+if (!chats.length) chats = [crear()];
+let actual = chats[0];
 
-function nombres() {
-  const a = ["Shadow","Neon","Nexo","Turbo","Ghost","Cyber","Dark","Nova"];
-  const b = ["Wolves","Titans","Ninjas","Dragons","Hunters","Legion"];
-  return "🔥 Ideas de nombres:\n" + Array.from({length:5}, () => "• " + azar(a) + " " + azar(b)).join("\n");
+function guardar() {
+  try { localStorage.setItem("nexora-chats", JSON.stringify(chats.slice(0, 30))); } catch {}
 }
 
-function responder(texto) {
-  const palabras = " " + limpiar(texto).replace(/[^a-z0-9]+/g, " ") + " ";
-  const tema = temas.find(t => t.claves.some(c => palabras.includes(" " + c + " ")));
-  if (!tema) return "Todavía estoy aprendiendo 🤖. Pregúntame por puntería, lag, jefes, juegos o nombres de clan.";
-  return tema.respuestas ? azar(tema.respuestas) : nombres();
+// Muestra el texto; cada bloque de código lleva su propio botón para copiar.
+function pintar(div, texto) {
+  div.textContent = "";
+  texto.split("```").forEach((parte, i) => {
+    if (i % 2 === 0) {
+      if (parte.trim()) div.appendChild(document.createTextNode(parte.trim()));
+      return;
+    }
+    const codigo = parte.replace(/^[\w+#.-]*\n/, "").replace(/\n$/, "");
+    const caja = document.createElement("div");
+    const boton = document.createElement("button");
+    const pre = document.createElement("pre");
+    caja.className = "codigo";
+    boton.type = "button";
+    boton.textContent = "📋 Copiar código";
+    pre.textContent = codigo;
+    boton.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(codigo);
+        boton.textContent = "✅ Copiado";
+      } catch {
+        getSelection().selectAllChildren(pre);
+        boton.textContent = "Seleccionado: cópialo";
+      }
+      setTimeout(() => boton.textContent = "📋 Copiar código", 2000);
+    };
+    caja.appendChild(boton);
+    caja.appendChild(pre);
+    div.appendChild(caja);
+  });
 }
 
-const chat = document.getElementById("chat");
-const entrada = document.getElementById("texto");
+
+let pendientes = [];
+const aviso = t => document.getElementById("aviso").textContent = t;
+
+function verAdjuntos() {
+  const caja = document.getElementById("adjuntos");
+  caja.textContent = "";
+  pendientes.forEach(p => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = (p.imagen ? "🖼️ " : "📄 ") + p.nombre + "  ✕";
+    b.onclick = () => { pendientes = pendientes.filter(x => x !== p); verAdjuntos(); };
+    caja.appendChild(b);
+  });
+}
+
+async function recibir(input) {
+  aviso("");
+  for (const f of Array.from(input.files)) {
+    if (pendientes.length >= 4) { aviso("Máximo 4 archivos por mensaje."); break; }
+    if (/^image\/(jpeg|png|webp|gif)$/.test(f.type)) {
+      if (f.size > 20e6) aviso("La imagen " + f.name + " pesa demasiado.");
+      else pendientes.push({ nombre: f.name, imagen: f });
+    } else {
+      const texto = f.size > 200000 ? null : await f.text();
+      if (texto === null || texto.includes("\u0000")) aviso("No puedo leer " + f.name + ". Usa fotos o archivos de texto pequeños.");
+      else pendientes.push({ nombre: f.name, texto: texto.slice(0, 20000) });
+      if (texto && texto.length > 20000) aviso("De " + f.name + " solo leeré el comienzo.");
+    }
+  }
+  input.value = "";
+  verAdjuntos();
+}
+
+[["foto","camara"],["adjuntar","archivos"]].forEach(([boton, campo]) => {
+  const input = document.getElementById(campo);
+  document.getElementById(boton).onclick = () => input.click();
+  input.onchange = () => recibir(input);
+});
+
+// Dictado: convierte la voz en texto dentro de la caja de escribir.
+const voz = document.getElementById("voz");
+let grabando = false;
+if (window.claude?.use) window.claude.use("dictation").then(d => {
+  if (!d) return;
+  voz.hidden = false;
+  d.onFinal(({ text }) => entrada.value = (entrada.value + " " + text).trim());
+  d.onState(({ state }) => {
+    grabando = state !== "idle";
+    voz.textContent = grabando ? "⏹️ Detener" : "🎤 Grabar voz";
+  });
+  voz.onclick = () => {
+    if (grabando) d.stop();
+    else d.start().catch(() => aviso("No se pudo usar el micrófono."));
+  };
+});
+
 
 function agregar(texto, quien) {
   const div = document.createElement("div");
   div.className = "msg " + quien;
-  div.textContent = texto;
+  if (quien === "bot") pintar(div, texto); else div.textContent = texto;
   chat.appendChild(div);
-  chat.scrollTop = chat.scrollHeight;
+  bajar();
+  return div;
+}
+const bajar = () => $("centro").scrollTop = $("centro").scrollHeight;
+
+function fuentes(div, lista) {
+  (lista || []).filter(f => /^https?:\/\//.test(f.url)).slice(0, 5).forEach(f => {
+    const a = document.createElement("a");
+    a.href = f.url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = "🔗 " + (f.title || f.url);
+    div.appendChild(a);
+  });
+}
+
+function verHistorial() {
+  const caja = $("lista");
+  caja.textContent = "";
+  let grupo = "";
+  chats.forEach(c => {
+    const g = new Date(c.fecha || 0).toDateString() === new Date().toDateString() ? "Hoy" : "Anteriores";
+    if (g !== grupo) {
+      grupo = g;
+      const h = document.createElement("h2");
+      h.textContent = g;
+      caja.appendChild(h);
+    }
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = "💬 " + c.titulo;
+    b.disabled = ocupado;
+    b.setAttribute("aria-current", c === actual);
+    b.onclick = () => { actual = c; $("lateral").className = "panel"; mostrar(); };
+    caja.appendChild(b);
+  });
+}
+
+function mostrar() {
+  chat.textContent = "";
+  $("inicio").hidden = actual.mensajes.length > 0;
+  actual.mensajes.forEach(m => {
+    const div = agregar(m.vista || m.content, m.role === "user" ? "user" : "bot");
+    fuentes(div, m.fuentes);
+  });
+  verHistorial();
+}
+
+function bloquear(si) {
+  ocupado = si;
+  [borrar, $("nuevo"), $("enviar")].forEach(e => e.disabled = si);
+  verHistorial();
 }
 
 async function enviar(texto) {
-  agregar(texto, "user");
-  historial.push({ role: "user", content: texto });
-  let respuesta;
+  if (ocupado) return;
+  bloquear(true);
+  const c = actual;
+  const enviados = pendientes;
+  pendientes = [];
+  verAdjuntos();
+  aviso("");
+  const imagenes = enviados.filter(p => p.imagen).map(p => p.imagen);
+  const vista = [texto, ...enviados.map(p => (p.imagen ? "🖼️ " : "📄 ") + p.nombre)].join("\n").trim();
+  const contenido = [texto || "Revisa lo que te adjunto.",
+    ...enviados.map(p => p.imagen ? "[Imagen adjunta: " + p.nombre + "]" : "Archivo " + p.nombre + ":\n" + p.texto)
+  ].join("\n\n");
+  $("inicio").hidden = true;
+  agregar(vista, "user");
+  const burbuja = agregar(buscar ? "Buscando..." : "Pensando...", "bot");
   try {
-    const r = await fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mensajes: historial.slice(-10) })
+    const sample = await iaLista;
+    if (!sample) {
+      burbuja.textContent = "La IA no está disponible aquí. Abre esta página en claude.ai con tu sesión iniciada.";
+      return;
+    }
+    const mensajes = [...c.mensajes.slice(-10), { role: "user", content: contenido }].map(m => ({ role: m.role, content: m.content }));
+    mensajes[0] = { role: mensajes[0].role, content: PERSONALIDAD + "\n\nMensaje:\n" + mensajes[0].content };
+    const r = await sample(mensajes, {
+      cache: false,
+      modelTier: razonar ? "complex" : "default",
+      ...(buscar ? { webSearch: true } : {}),
+      ...(imagenes.length ? { images: imagenes } : {}),
+      onText: ({ text }) => { pintar(burbuja, text); bajar(); }
     });
-    if (!r.ok) throw new Error(r.status);
-    respuesta = (await r.json()).respuesta;
-  } catch {
-    respuesta = "(Modo sin conexión) " + responder(texto);
+    pintar(burbuja, r.text);
+    fuentes(burbuja, r.sources);
+    if (!c.mensajes.length) c.titulo = vista.slice(0, 40);
+    c.mensajes.push({ role: "user", content: contenido, vista }, { role: "assistant", content: r.text, fuentes: r.sources });
+    c.fecha = Date.now();
+    chats = [c, ...chats.filter(x => x !== c)];
+    guardar();
+  } catch (e) {
+    pendientes = [...enviados, ...pendientes].slice(0, 4);
+    verAdjuntos();
+    if (!entrada.value) entrada.value = texto;
+    burbuja.textContent = e?.code === "rate_limited"
+      ? "Llegaste al límite por ahora. Espera un rato y vuelve a intentar."
+      : "No pude responder. Revisa que hayas dado permiso e inténtalo otra vez.";
+  } finally {
+    bloquear(false);
   }
-  historial.push({ role: "assistant", content: respuesta });
-  agregar(respuesta, "bot");
 }
 
-[["🎯 Puntería","Mejorar puntería"],["🕹️ Juegos","Recomienda un juego"],["🔥 Nombres","Nombre de clan"],["⚡ Lag","Tengo lag"],["🧠 Jefes","Cómo vencer un jefe"]]
-  .forEach(([etiqueta, pregunta]) => {
-    const b = document.createElement("button");
-    b.textContent = etiqueta;
-    b.onclick = () => enviar(pregunta);
-    document.getElementById("botones").appendChild(b);
-  });
-
-document.getElementById("form").onsubmit = e => {
-  e.preventDefault();
+function mandar() {
   const t = entrada.value.trim();
-  if (t) { enviar(t); entrada.value = ""; }
+  if ((t || pendientes.length) && !ocupado) { entrada.value = ""; enviar(t); }
+}
+$("caja").onsubmit = e => { e.preventDefault(); mandar(); };
+entrada.onkeydown = e => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); mandar(); }
 };
 
-agregar("¡Soy NEXORA AI! 🎮 ¿En qué te ayudo?", "bot");
+$("razonar").onclick = () => { razonar = !razonar; $("razonar").setAttribute("aria-pressed", razonar); };
+$("buscar").onclick = () => { buscar = !buscar; $("buscar").setAttribute("aria-pressed", buscar); };
+iaLista.then(async s => {
+  const l = s?.limits ? await s.limits().catch(() => null) : null;
+  if (l?.webSearch) $("buscar").hidden = false;
+});
+
+[["🎯 Puntería","¿Cómo mejoro mi puntería?"],["🕹️ Juegos","Recomiéndame un juego"],["🔥 Nombres","Dame nombres para mi clan"],["⚡ Lag","Tengo lag, ¿qué hago?"],["💻 Código","Dame un script de Luau para sumar monedas"]]
+  .forEach(([etiqueta, pregunta]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = etiqueta;
+    b.onclick = () => enviar(pregunta);
+    $("ideas").appendChild(b);
+  });
+
+$("menu").onclick = () => $("lateral").className = $("lateral").className.includes("abierto") ? "panel" : "panel abierto";
+$("centro").onclick = () => $("lateral").className = "panel";
+
+$("nuevo").onclick = () => {
+  if (actual.mensajes.length) {
+    actual = chats.find(c => !c.mensajes.length) || crear();
+    if (!chats.includes(actual)) chats.unshift(actual);
+  }
+  $("lateral").className = "panel";
+  mostrar();
+};
+
+let confirmar = 0;
+borrar.onclick = () => {
+  if (Date.now() - confirmar > 3000) {
+    confirmar = Date.now();
+    borrar.textContent = "¿Seguro? Toca otra vez";
+    setTimeout(() => borrar.textContent = "🗑️ Borrar este chat", 3000);
+    return;
+  }
+  confirmar = 0;
+  borrar.textContent = "🗑️ Borrar este chat";
+  chats = chats.filter(c => c !== actual);
+  if (!chats.length) chats = [crear()];
+  actual = chats[0];
+  guardar();
+  mostrar();
+};
+
+const hora = new Date().getHours();
+$("saludo").textContent = (hora < 5 || hora >= 19 ? "Buenas noches" : hora < 12 ? "Buenos días" : "Buenas tardes") + ", gamer. ¿En qué te ayudo?";
+mostrar();
 </script>
 </body>
 </html>
