@@ -16,7 +16,7 @@ npm install
 cp .env.example .env
 ```
 
-Abre `.env` y completa `AI_URL`, `AI_KEY` y `AI_MODEL` con los datos de tu proveedor de IA (debe hablar el mismo formato que OpenAI, es decir, tener un endpoint `/chat/completions`). Luego:
+Consigue tu clave gratis en [Google AI Studio](https://aistudio.google.com/apikey) (necesitas 18 años o más) y pégala en `.env`, en `AI_KEY`. El archivo ya trae listos `AI_URL` y `AI_MODEL` para Gemini. Luego:
 
 ```bash
 npm start
