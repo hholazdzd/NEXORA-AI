@@ -271,25 +271,25 @@ app.post("/api/leer-url", limitar, async (req, res) => {
   }
 });
 
-// ---------- Buscar en internet (requiere AI_BUSQUEDA_KEY de Serper) ----------
+// ---------- Buscar en internet (requiere AI_BUSQUEDA_KEY de Tavily) ----------
 app.post("/api/buscar", limitar, async (req, res) => {
   if (!AI_BUSQUEDA_KEY) return res.status(503).json({ error: "La búsqueda en internet aún no está configurada (AI_BUSQUEDA_KEY)." });
   const q = String(req.body?.q || "").slice(0, 300).trim();
   if (!q) return res.status(400).json({ error: "Escribe qué quieres buscar." });
   try {
-    const r = await fetch("https://google.serper.dev/search", {
+    const r = await fetch("https://api.tavily.com/search", {
       method: "POST",
-      headers: { "X-API-KEY": AI_BUSQUEDA_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ q, gl: "ec", hl: "es", num: 5 }),
+      headers: { Authorization: `Bearer ${AI_BUSQUEDA_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ query: q, max_results: 5, search_depth: "basic" }),
       signal: AbortSignal.timeout(10000),
     });
     if (!r.ok) return res.status(502).json({ error: "El buscador no respondió." });
     const d = await r.json();
     res.json({
-      resultados: (d.organic || []).slice(0, 5).map(x => ({
+      resultados: (d.results || []).slice(0, 5).map(x => ({
         titulo: String(x.title || "").slice(0, 200),
-        url: String(x.link || ""),
-        resumen: String(x.snippet || "").slice(0, 400),
+        url: String(x.url || ""),
+        resumen: String(x.content || "").slice(0, 400),
       })),
     });
   } catch {
