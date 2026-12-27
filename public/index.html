@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NEXORA AI</title>
-<meta name="claude:search" content="NEXORA AI es un chat asistente para videojuegos y programación que responde con Claude. Tiene diseño oscuro con brillo verde, historial de chats, adjuntos, dictado, razonamiento, búsqueda web y botón para copiar código.">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   [hidden]{display:none!important}
@@ -106,8 +105,7 @@ No ayudas a hacer trampas en juegos en línea, evadir anti-cheat, piratear ni cr
 Si no estás seguro de algo, dilo; no inventes.`;
 const $ = id => document.getElementById(id);
 const chat = $("chat"), entrada = $("texto"), borrar = $("borrar");
-const iaLista = window.claude?.use ? window.claude.use("sample") : Promise.resolve(null);
-let ocupado = false, razonar = false, buscar = false;
+let ocupado = false, razonar = false;
 
 const crear = () => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), titulo: "Chat nuevo", mensajes: [], fecha: Date.now() });
 let chats = [];
@@ -221,14 +219,12 @@ function agregar(texto, quien) {
 }
 const bajar = () => $("centro").scrollTop = $("centro").scrollHeight;
 
-function fuentes(div, lista) {
-  (lista || []).filter(f => /^https?:\/\//.test(f.url)).slice(0, 5).forEach(f => {
-    const a = document.createElement("a");
-    a.href = f.url;
-    a.target = "_blank";
-    a.rel = "noopener";
-    a.textContent = "🔗 " + (f.title || f.url);
-    div.appendChild(a);
+function leerComoDataURL(archivo) {
+  return new Promise((resolver, rechazar) => {
+    const lector = new FileReader();
+    lector.onload = () => resolver(lector.result);
+    lector.onerror = rechazar;
+    lector.readAsDataURL(archivo);
   });
 }
 
@@ -258,8 +254,7 @@ function mostrar() {
   chat.textContent = "";
   $("inicio").hidden = actual.mensajes.length > 0;
   actual.mensajes.forEach(m => {
-    const div = agregar(m.vista || m.content, m.role === "user" ? "user" : "bot");
-    fuentes(div, m.fuentes);
+    agregar(m.vista || m.content, m.role === "user" ? "user" : "bot");
   });
   verHistorial();
 }
@@ -285,26 +280,20 @@ async function enviar(texto) {
   ].join("\n\n");
   $("inicio").hidden = true;
   agregar(vista, "user");
-  const burbuja = agregar(buscar ? "Buscando..." : "Pensando...", "bot");
+  const burbuja = agregar("Pensando...", "bot");
   try {
-    const sample = await iaLista;
-    if (!sample) {
-      burbuja.textContent = "La IA no está disponible aquí. Abre esta página en claude.ai con tu sesión iniciada.";
-      return;
-    }
     const mensajes = [...c.mensajes.slice(-10), { role: "user", content: contenido }].map(m => ({ role: m.role, content: m.content }));
-    mensajes[0] = { role: mensajes[0].role, content: PERSONALIDAD + "\n\nMensaje:\n" + mensajes[0].content };
-    const r = await sample(mensajes, {
-      cache: false,
-      modelTier: razonar ? "complex" : "default",
-      ...(buscar ? { webSearch: true } : {}),
-      ...(imagenes.length ? { images: imagenes } : {}),
-      onText: ({ text }) => { pintar(burbuja, text); bajar(); }
+    const datosImagenes = await Promise.all(imagenes.map(leerComoDataURL));
+    const resp = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mensajes, razonar, imagenes: datosImagenes })
     });
-    pintar(burbuja, r.text);
-    fuentes(burbuja, r.sources);
+    const datos = await resp.json();
+    if (!resp.ok) throw new Error(datos.error || "fallo");
+    pintar(burbuja, datos.respuesta);
     if (!c.mensajes.length) c.titulo = vista.slice(0, 40);
-    c.mensajes.push({ role: "user", content: contenido, vista }, { role: "assistant", content: r.text, fuentes: r.sources });
+    c.mensajes.push({ role: "user", content: contenido, vista }, { role: "assistant", content: datos.respuesta });
     c.fecha = Date.now();
     chats = [c, ...chats.filter(x => x !== c)];
     guardar();
@@ -330,11 +319,30 @@ entrada.onkeydown = e => {
 };
 
 $("razonar").onclick = () => { razonar = !razonar; $("razonar").setAttribute("aria-pressed", razonar); };
-$("buscar").onclick = () => { buscar = !buscar; $("buscar").setAttribute("aria-pressed", buscar); };
-iaLista.then(async s => {
-  const l = s?.limits ? await s.limits().catch(() => null) : null;
-  if (l?.webSearch) $("buscar").hidden = false;
-});
+$("buscar").remove();
+
+// Dictado con la API de voz del propio navegador (Chrome y similares).
+const Reconocedor = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (Reconocedor) {
+  const voz = $("voz");
+  const r = new Reconocedor();
+  r.lang = "es-ES";
+  r.interimResults = false;
+  let grabando = false;
+  r.onresult = e => {
+    const texto = Array.from(e.results).map(x => x[0].transcript).join(" ");
+    entrada.value = (entrada.value + " " + texto).trim();
+  };
+  r.onend = () => { grabando = false; voz.textContent = "🎤"; };
+  r.onerror = () => aviso("No se pudo usar el micrófono.");
+  voz.hidden = false;
+  voz.onclick = () => {
+    if (grabando) { r.stop(); return; }
+    grabando = true;
+    voz.textContent = "⏹️";
+    try { r.start(); } catch { grabando = false; voz.textContent = "🎤"; }
+  };
+}
 
 [["🎯 Puntería","¿Cómo mejoro mi puntería?"],["🕹️ Juegos","Recomiéndame un juego"],["🔥 Nombres","Dame nombres para mi clan"],["⚡ Lag","Tengo lag, ¿qué hago?"],["💻 Código","Dame un script de Luau para sumar monedas"]]
   .forEach(([etiqueta, pregunta]) => {
