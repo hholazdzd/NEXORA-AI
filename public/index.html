@@ -637,7 +637,7 @@ async function enviar(texto) {
   agregarUsuario(c, contenido, vista);
   aviso(recuerdo ? "Guardado en tu memoria." : "");
 
-  const comparar = prefs.comparar && config.modelos.length >= 2;
+  const comparar = false; // solo responde el modelo elegido
   const ok = await responder(c, imagenes, comparar ? config.modelos[0] : "");
   if (comparar && ok) await responder(c, [], config.modelos[1]);
 }
@@ -844,7 +844,7 @@ function pintarMenu() {
     b.textContent = (prefs[clave] ? "✅ " : "") + texto;
   }
   $("m-buscar").hidden = !config.busqueda;
-  $("m-comparar").hidden = config.modelos.length < 2;
+  $("m-comparar").hidden = true;
   $("m-conversar").hidden = !escucharVoz;
 }
 for (const [id, [clave]] of Object.entries(TOGGLES)) {
