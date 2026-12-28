@@ -514,19 +514,22 @@ async function pedirTexto(mensajes) {
   }
   return full;
 }
-async function generarSvg(prompt) {
+async function generarSvg(prompt, animada = false) {
   const c = actual;
-  agregarUsuario(c, "/imagen " + prompt, "🎨 " + prompt);
+  agregarUsuario(c, (animada ? "/animar " : "/imagen ") + prompt, (animada ? "🎬 " : "🎨 ") + prompt);
   setOcupado(true);
   mostrarPensando();
-  aviso("Dibujando con código SVG...");
+  aviso(animada ? "Se está creando con herramientas de creación (animación SVG)..." : "Dibujando con código SVG...");
   let fallo = "";
   try {
-    const instruccion = `Dibuja esto como un gráfico SVG con viewBox="0 0 512 512", sin scripts, sin imágenes externas y con colores vivos: ${prompt}. Responde solo con el código dentro de un bloque \`\`\`svg.`;
+    const instruccion = animada
+      ? `Crea una animación con código SVG: viewBox="0 0 512 512", sin scripts, sin imágenes externas, con colores vivos y movimiento en bucle infinito usando <style> con @keyframes o <animate>. Tema: ${prompt}. Responde solo con el código dentro de un bloque \`\`\`svg.`
+      : `Dibuja esto como un gráfico SVG con viewBox="0 0 512 512", sin scripts, sin imágenes externas y con colores vivos: ${prompt}. Responde solo con el código dentro de un bloque \`\`\`svg.`;
     const texto = await pedirTexto([{ role: "user", content: instruccion }]);
     const svg = (texto.match(/<svg[\s\S]*<\/svg>/i) || [])[0];
-    if (!svg) throw new Error("No pude dibujar eso en SVG. Intenta describirlo de otra forma.");
-    c.mensajes.push({ role: "assistant", content: "```svg\n" + svg + "\n```", ts: Date.now() });
+    if (!svg) throw new Error("No pude crear eso en SVG. Intenta describirlo de otra forma.");
+    const nota = animada ? "Animación creada con herramientas de creación (SVG animado; no es un video realista).\n\n" : "";
+    c.mensajes.push({ role: "assistant", content: nota + "```svg\n" + svg + "\n```", ts: Date.now() });
     aviso("");
   } catch (e) {
     fallo = mensajeDeError(e);
@@ -592,6 +595,10 @@ async function buscarWeb(q) {
 async function enviar(texto) {
   if (ocupado) return;
   if (/^\/imagen\s+/i.test(texto)) return generarImagen(texto.replace(/^\/imagen\s+/i, "").trim());
+  if (/^\/animar\s+/i.test(texto)) return generarSvg(texto.replace(/^\/animar\s+/i, "").trim(), true);
+  if (/^(haz|hazme|crea|créame|genera|quiero)\b.*\b(video|vídeo|animaci[oó]n)/i.test(texto) && !/\bc[oó]digo\b/i.test(texto)) {
+    return generarSvg(texto, true);
+  }
   const recuerdo = texto.match(/^recuerda que\s+([\s\S]+)/i);
   if (recuerdo) {
     memoria = [...memoria, recuerdo[1].trim().slice(0, 300)].slice(-30);
