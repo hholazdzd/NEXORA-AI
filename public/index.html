@@ -178,6 +178,7 @@ textarea.campo{resize:vertical}
             <button type="button" role="menuitem" id="m-archivo">📎 Adjuntar archivo</button>
             <button type="button" role="menuitem" id="m-foto">📷 Tomar foto</button>
             <button type="button" role="menuitem" id="m-imagen">🎨 Dibujar (/imagen)</button>
+            <button type="button" role="menuitem" id="m-animar">🎬 Crear animación (/animar)</button>
             <button type="button" role="menuitem" id="m-agentes" aria-checked="false">👥 Equipo de agentes</button>
             <button type="button" role="menuitem" id="m-buscar" aria-checked="false" hidden>🌐 Buscar en internet</button>
             <button type="button" role="menuitem" id="m-comparar" aria-checked="false" hidden>⚖️ Comparar 2 modelos</button>
@@ -308,6 +309,7 @@ function md(t) {
     const l = lang.toLowerCase();
     let herr = '<button type="button" class="copiarCod">📋 Copiar</button>';
     if (PREVIABLES.includes(l)) herr = '<button type="button" class="previaCod">👁️ Vista previa</button>' + herr;
+    if (l === "svg") herr = '<button type="button" class="descargarCod">⬇️ Descargar SVG</button>' + herr;
     let vista = "";
     if (l === "svg" && code.includes("<svg")) vista = `<img class="imgGen" alt="gráfico SVG" src="data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(code)))}">`;
     if (EJECUTABLES.includes(l)) herr = '<button type="button" class="ejecutarCod">▶️ Ejecutar</button><button type="button" class="corregirCod" hidden>🔧 Corregir con IA</button>' + herr;
@@ -536,6 +538,7 @@ Responde solo con el código dentro de un bloque \`\`\`svg.`;
     const extraer = (t) => (t.match(/<svg[\s\S]*<\/svg>/i) || [])[0] || "";
     const esAnimado = (v) => /@keyframes|<animate|<animateTransform|<set\b/i.test(v);
     let svg = extraer(await pedirTexto([{ role: "user", content: animada ? instruccionAnimada : instruccionDibujo }]));
+    if (!svg && !animada) svg = extraer(await pedirTexto([{ role: "user", content: instruccionDibujo + "\nDevuelve únicamente el bloque svg completo." }]));
     // Si la animación llega sin movimiento, se pide una segunda vez de forma más estricta.
     if (animada && (!svg || !esAnimado(svg))) {
       svg = extraer(await pedirTexto([{ role: "user", content: instruccionAnimada + "\nIMPORTANTE: la respuesta anterior no tenía animación. Incluye obligatoriamente @keyframes en el <style>." }])) || svg;
@@ -793,6 +796,13 @@ mensajesEl.addEventListener("click", e => {
   if (!b) return;
   const msg = b.closest(".msg"), bloque = b.closest(".codigo");
   if (b.classList.contains("copiarCod")) return copiar(bloque.querySelector("code").textContent, b);
+  if (b.classList.contains("descargarCod")) {
+    const url = URL.createObjectURL(new Blob([bloque.querySelector("code").textContent], { type: "image/svg+xml" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = "nexora-animacion.svg"; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    return;
+  }
   if (b.classList.contains("ejecutarCod")) return ejecutarCodigo(bloque);
   if (b.classList.contains("previaCod")) return previa(bloque);
   if (b.classList.contains("corregirCod")) return corregir(bloque);
@@ -882,6 +892,7 @@ document.addEventListener("click", e => { if (!menu.contains(e.target) && e.targ
 $("m-archivo").onclick = () => { abrirMenu(false); $("archivos").click(); };
 $("m-foto").onclick = () => { abrirMenu(false); $("camara").click(); };
 $("m-imagen").onclick = () => { abrirMenu(false); entrada.value = "/imagen "; autoAltura(); entrada.focus(); };
+$("m-animar").onclick = () => { abrirMenu(false); entrada.value = "/animar "; autoAltura(); entrada.focus(); };
 $("m-memoria").onclick = () => { abrirMenu(false); abrirPanel("memoria"); };
 $("m-asistentes").onclick = () => { abrirMenu(false); abrirPanel("asistentes"); };
 $("m-copiar").onclick = () => {
