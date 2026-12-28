@@ -201,6 +201,8 @@ textarea.campo{resize:vertical}
 <dialog id="panel" class="panel-dlg"><div id="panelCuerpo"></div></dialog>
 
 <script>
+// En GitHub Pages la página se ve aquí, pero la IA corre en el servidor de Render.
+const API = location.hostname.endsWith("github.io") ? "https://nexora-ai-2dw9.onrender.com" : "";
 const $ = id => document.getElementById(id);
 const mensajesEl = $("mensajes"), centro = $("centro"), entrada = $("texto"), enviarBtn = $("enviar");
 const menu = $("menu"), mas = $("mas"), panel = $("panel"), panelCuerpo = $("panelCuerpo");
@@ -409,7 +411,7 @@ async function responder(c, imagenes = [], modelo = "") {
     const ultimo = c.mensajes.map(m => m.role).lastIndexOf("user");
     const mensajes = c.mensajes.slice(0, ultimo + 1).slice(-11).map(m => ({ role: m.role, content: m.content }));
     const personal = asistenteActual();
-    const resp = await fetch("/api/chat", {
+    const resp = await fetch(API + "/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -467,7 +469,7 @@ async function enviarAgentes(texto) {
   aviso("El equipo está trabajando: planifica, ejecuta y revisa...");
   let fallo = "";
   try {
-    const r = await fetch("/api/agentes", {
+    const r = await fetch(API + "/api/agentes", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ tarea: texto }),
@@ -484,7 +486,7 @@ async function enviarAgentes(texto) {
   }
 }
 async function pedirTexto(mensajes) {
-  const resp = await fetch("/api/chat", {
+  const resp = await fetch(API + "/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ mensajes, modo: "general" }),
@@ -541,7 +543,7 @@ async function generarImagen(prompt) {
   aviso("Creando tu imagen...");
   let fallo = "";
   try {
-    const r = await fetch("/api/imagen", {
+    const r = await fetch(API + "/api/imagen", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ prompt }),
@@ -558,7 +560,7 @@ async function generarImagen(prompt) {
 }
 async function leerEnlace(url) {
   try {
-    const r = await fetch("/api/leer-url", {
+    const r = await fetch(API + "/api/leer-url", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ url }),
@@ -573,7 +575,7 @@ async function leerEnlace(url) {
 }
 async function buscarWeb(q) {
   try {
-    const r = await fetch("/api/buscar", {
+    const r = await fetch(API + "/api/buscar", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ q }),
@@ -1082,7 +1084,7 @@ pintarAdjuntos();
 setOcupado(false);
 mostrar();
 autoAltura();
-fetch("/api/config")
+fetch(API + "/api/config")
   .then(r => (r.ok ? r.json() : null))
   .then(c => {
     if (c) config = { modelos: Array.isArray(c.modelos) ? c.modelos : [], busqueda: !!c.busqueda, imagen: !!c.imagen };

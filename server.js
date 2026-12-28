@@ -119,6 +119,19 @@ async function urlSegura(texto) {
 
 const app = express();
 app.set("trust proxy", 1);
+// Permite que la página publicada en GitHub Pages hable con este servidor.
+const ORIGENES_PERMITIDOS = ["https://hholazdzd.github.io"];
+app.use((req, res, next) => {
+  const origen = req.headers.origin;
+  if (origen && ORIGENES_PERMITIDOS.includes(origen)) {
+    res.setHeader("Access-Control-Allow-Origin", origen);
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    res.setHeader("Vary", "Origin");
+  }
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  next();
+});
 app.use(express.json({ limit: "15mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
