@@ -53,3 +53,21 @@ workflows:
           xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
             -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+
+  windows-exe:
+    name: NEXORA AI - Windows (.exe)
+    instance_type: windows_x2
+    max_build_duration: 60
+    environment:
+      node: 22
+    scripts:
+      - name: Instalar dependencias de escritorio
+        script: |
+          cd electron
+          npm ci
+      - name: Generar instalador y versión portable (.exe)
+        script: |
+          cd electron
+          npm run build:win
+    artifacts:
+      - electron/dist/*.exe
