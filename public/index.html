@@ -44,6 +44,8 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-vis
 .marca{font-weight:800;letter-spacing:2px;background:linear-gradient(90deg,var(--verde),var(--cian));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
 #modo{margin-left:auto;background:var(--campo);border:1px solid var(--borde);border-radius:999px;padding:8px 12px;cursor:pointer;max-width:55%}
 #modo option{background:#0b2318}
+#modeloSel{background:var(--campo);border:1px solid var(--borde);border-radius:999px;padding:8px 12px;cursor:pointer;max-width:35%}
+#modeloSel option{background:#0b2318}
 #centro{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;width:100%;max-width:800px;margin:0 auto;padding:6px 4px}
 #inicio{margin:auto;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;animation:entrar .6s ease-out}
 #saludo{font-size:clamp(20px,4vw,28px);font-weight:600}
@@ -154,6 +156,7 @@ textarea.campo{resize:vertical}
     <header class="top">
       <button type="button" id="abrirLista" class="icono soloMovil" aria-label="Abrir historial">☰</button>
       <span class="marca">◎ NEXORA AI</span>
+      <select id="modeloSel" aria-label="Modelo de IA" hidden></select>
       <select id="modo" aria-label="Modo de NEXORA"></select>
     </header>
 
@@ -420,7 +423,7 @@ async function responder(c, imagenes = [], modelo = "") {
         modo: personal ? "personal" : (MODOS_OK.includes(prefs.modo) ? prefs.modo : "general"),
         prompt: personal ? personal.prompt : "",
         memoria,
-        modelo,
+        modelo: modelo || prefs.modeloElegido || "",
         imagenes: datosImg,
       }),
       signal: ctrl.signal,
@@ -447,12 +450,12 @@ async function responder(c, imagenes = [], modelo = "") {
       }
     }
     if (!full.trim()) throw new Error("La IA no devolvió texto. Intenta de nuevo.");
-    c.mensajes.push({ role: "assistant", content: full, ts: Date.now(), modelo: modelo || undefined });
+    c.mensajes.push({ role: "assistant", content: full, ts: Date.now(), modelo: modelo || prefs.modeloElegido || undefined });
     ok = true;
     if (prefs.voz || prefs.conversar) leer(full);
   } catch (e) {
     if (e.name === "AbortError") {
-      if (full.trim()) c.mensajes.push({ role: "assistant", content: full + "\n\n*(respuesta detenida)*", ts: Date.now(), modelo: modelo || undefined });
+      if (full.trim()) c.mensajes.push({ role: "assistant", content: full + "\n\n*(respuesta detenida)*", ts: Date.now(), modelo: modelo || prefs.modeloElegido || undefined });
     } else {
       fallo = mensajeDeError(e);
     }
@@ -983,6 +986,19 @@ function pintarInicio() {
     caja.appendChild(b);
   });
 }
+function pintarModelos() {
+  const s = $("modeloSel");
+  s.textContent = "";
+  if (config.modelos.length < 2) { s.hidden = true; return; }
+  config.modelos.forEach(m => s.appendChild(new Option(m, m)));
+  if (!config.modelos.includes(prefs.modeloElegido)) { prefs.modeloElegido = config.modelos[0]; guardarPrefs(); }
+  s.value = prefs.modeloElegido;
+  s.hidden = false;
+}
+$("modeloSel").onchange = e => {
+  prefs.modeloElegido = e.target.value; guardarPrefs();
+  aviso("Modelo: " + e.target.value);
+};
 $("modo").onchange = e => {
   prefs.modo = e.target.value; guardarPrefs(); pintarInicio();
   aviso("Modo: " + e.target.selectedOptions[0].textContent);
@@ -1096,6 +1112,7 @@ fetch(API + "/api/config")
   .then(c => {
     if (c) config = { modelos: Array.isArray(c.modelos) ? c.modelos : [], busqueda: !!c.busqueda, imagen: !!c.imagen };
     pintarMenu();
+    pintarModelos();
   })
   .catch(() => {});
 </script>
