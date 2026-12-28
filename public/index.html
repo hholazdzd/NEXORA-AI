@@ -333,6 +333,18 @@ function nodoMensaje(m, esUltimoBot) {
     if (m.imagen.startsWith("data:image/svg+xml")) {
       d.appendChild(el("a", { className: "descargarImg", href: m.imagen, download: "nexora-animacion.svg", textContent: "⬇️ Descargar SVG" }));
     }
+    if (m.narracion) {
+      const bot = document.createElement("div");
+      bot.className = "acciones";
+      const bN = document.createElement("button"); bN.type = "button"; bN.textContent = "🔊 Narrar";
+      bN.onclick = () => narrarEscena(m.narracion);
+      const bS = document.createElement("button"); bS.type = "button"; bS.textContent = "🎵 Sonido";
+      bS.onclick = () => sonidoEscena();
+      const bP = document.createElement("button"); bP.type = "button"; bP.textContent = "⏹️ Detener";
+      bP.onclick = () => { speechSynthesis.cancel(); if (audioEscena) { audioEscena.close(); audioEscena = null; } };
+      bot.append(bN, bS, bP);
+      d.appendChild(bot);
+    }
   }
   if (m.role === "assistant") {
     const a = document.createElement("div");
@@ -579,34 +591,63 @@ Responde solo con el código dentro de un bloque \`\`\`svg.`;
     terminar(c, fallo);
   }
 }
-// Escena animada con narración y sonido: se entrega como página HTML (vista previa disponible).
+// Escena: dibujo SVG animado + narración y sonido con botones (un SVG no puede hablar ni sonar por sí mismo).
 async function generarEscena(pedido) {
   const c = actual;
   agregarUsuario(c, pedido, "🎬 " + pedido);
   setOcupado(true);
   mostrarPensando();
-  aviso("Creando la escena animada con sonido y narración...");
+  aviso("Creando la escena animada con narración y sonido...");
   let fallo = "";
   try {
-    const instruccion = `Crea UNA página HTML completa (un solo archivo) con una escena animada sobre: ${pedido}.
-Requisitos obligatorios:
-- Dibuja la escena con SVG inline (viewBox="0 0 800 450") con colores vivos y anima varios elementos con @keyframes en bucle (humo, nubes, pájaros, agua, luces, personas o animales moviéndose).
-- Narración: un botón "▶️ Empezar" que lea con window.speechSynthesis un texto corto en español (3 a 5 frases) que describa la escena. Elige una voz en español si existe.
-- Sonidos: con Web Audio API (AudioContext creado al pulsar el botón) genera sonidos sencillos, por ejemplo ambiente de viento y un efecto de pitido. Sin archivos externos.
-- Un botón "⏹️ Detener" que cancele la narración y los sonidos.
-- Sin imágenes ni librerías externas. Todo el CSS y el JavaScript dentro del mismo HTML.
-Responde solo con el código dentro de un bloque \`\`\`html, sin explicaciones.`;
-    const texto = await pedirTexto([{ role: "user", content: instruccion }]);
-    const m = texto.match(/```html\s*([\s\S]*?)```/i) || texto.match(/<!DOCTYPE[\s\S]*<\/html>/i) || texto.match(/<html[\s\S]*<\/html>/i);
-    const html = m ? (m[1] || m[0]).trim() : "";
-    if (!html) throw new Error("No pude crear la escena. Intenta describirla de otra forma.");
-    c.mensajes.push({ role: "assistant", content: "Escena animada con narración y sonido. Pulsa 👁️ Vista previa para verla y escucharla.\n\n```html\n" + html + "\n```", ts: Date.now() });
+    const instruccion = `Crea una animación SVG de bucle infinito sobre esta escena: ${pedido}.
+Reglas: un solo <svg> con viewBox="0 0 512 512" y fondo de color; sin <script>, sin imágenes externas; usa <style> con @keyframes para mover al menos 3 elementos (humo, nubes, pájaros, agua, luces, personas o animales).
+Responde solo con el código dentro de un bloque \`\`\`svg.`;
+    const extraer = (t) => (t.match(/<svg[\s\S]*<\/svg>/i) || [])[0] || "";
+    let svg = extraer(await pedirTexto([{ role: "user", content: instruccion }]));
+    if (!svg || !/@keyframes|<animate/i.test(svg)) {
+      svg = extraer(await pedirTexto([{ role: "user", content: instruccion + "\nIMPORTANTE: incluye obligatoriamente @keyframes." }])) || svg;
+    }
+    svg = svg.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/\son\w+="[^"]*"/gi, "");
+    if (!svg) throw new Error("No pude crear la escena. Intenta describirla de otra forma.");
+    const narracion = (await pedirTexto([{ role: "user", content: `Escribe una narración corta en español (3 a 4 frases, sin listas ni formato) que describa esta escena: ${pedido}. Responde solo con el texto.` }])).trim().slice(0, 600);
+    const datos = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svg)));
+    c.mensajes.push({ role: "assistant", content: "Escena animada. Usa 🔊 Narrar y 🎵 Sonido debajo de la imagen.", imagen: datos, narracion, ts: Date.now() });
     aviso("");
   } catch (e) {
     fallo = mensajeDeError(e);
   } finally {
     terminar(c, fallo);
   }
+}
+let narrando = false, audioEscena = null;
+function narrarEscena(texto) {
+  if (!("speechSynthesis" in window)) return aviso("Este navegador no puede narrar en voz alta.");
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(texto);
+  u.lang = "es-ES";
+  speechSynthesis.speak(u);
+}
+function sonidoEscena() {
+  if (audioEscena) { audioEscena.close(); audioEscena = null; return; }
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  audioEscena = ctx;
+  const dur = 6, n = ctx.sampleRate * dur, buf = ctx.createBuffer(1, n, ctx.sampleRate), datos = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) datos[i] = (Math.random() * 2 - 1) * 0.3;
+  const ruido = ctx.createBufferSource(); ruido.buffer = buf;
+  const filtro = ctx.createBiquadFilter(); filtro.type = "lowpass"; filtro.frequency.value = 500;
+  const vol = ctx.createGain(); vol.gain.value = 0.08;
+  ruido.connect(filtro); filtro.connect(vol); vol.connect(ctx.destination); ruido.start();
+  [0, 2, 4].forEach(t => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = 660 + t * 40; g.gain.value = 0;
+    o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime + t);
+    g.gain.setValueAtTime(0.0, ctx.currentTime + t);
+    g.gain.linearRampToValueAtTime(0.05, ctx.currentTime + t + 0.05);
+    g.gain.linearRampToValueAtTime(0, ctx.currentTime + t + 0.6);
+    o.stop(ctx.currentTime + t + 0.7);
+  });
+  setTimeout(() => { if (audioEscena === ctx) { ctx.close(); audioEscena = null; } }, dur * 1000);
 }
 async function generarImagen(prompt) {
   if (!config.imagen) return generarSvg(prompt);
