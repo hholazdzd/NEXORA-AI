@@ -599,7 +599,10 @@ async function enviar(texto) {
   if (ocupado) return;
   if (/^\/imagen\s+/i.test(texto)) return generarImagen(texto.replace(/^\/imagen\s+/i, "").trim());
   if (/^\/animar\s+/i.test(texto)) return generarSvg(texto.replace(/^\/animar\s+/i, "").trim(), true);
-  if (/^(haz|hazme|crea|créame|genera|quiero)\b.*\b(video|vídeo|animaci[oó]n)/i.test(texto) && !/\bc[oó]digo\b/i.test(texto)) {
+  const pideVideo = /\b(video|vídeo|videos|vídeos|animaci[oó]n|animaciones|animar)\b/i.test(texto);
+  const pideCrear = /\b(haz|hazme|hacer|hagas|hace|haga|hacen|crea|crear|créame|genera|generar|quiero|puedes|puedo|podr[ií]as|aga|agas|ases|make)\b/i.test(texto);
+  const pideCodigo = /\b(c[oó]digo|programa|python|javascript|java|c\+\+|html|lenguaje)\b/i.test(texto);
+  if (pideVideo && pideCrear && !pideCodigo) {
     return generarSvg(texto, true);
   }
   const recuerdo = texto.match(/^recuerda que\s+([\s\S]+)/i);
