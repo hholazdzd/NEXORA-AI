@@ -330,6 +330,9 @@ function nodoMensaje(m, esUltimoBot) {
   d.appendChild(b);
   if (m.role === "assistant" && m.imagen && (m.imagen.startsWith("data:image/") || m.imagen.startsWith("https://"))) {
     d.appendChild(el("img", { className: "imgGen", alt: m.content, src: m.imagen }));
+    if (m.imagen.startsWith("data:image/svg+xml")) {
+      d.appendChild(el("a", { className: "descargarImg", href: m.imagen, download: "nexora-animacion.svg", textContent: "⬇️ Descargar SVG" }));
+    }
   }
   if (m.role === "assistant") {
     const a = document.createElement("div");
@@ -524,7 +527,7 @@ async function generarSvg(prompt, animada = false) {
   agregarUsuario(c, (animada ? "/animar " : "/imagen ") + prompt, (animada ? "🎬 " : "🎨 ") + prompt);
   setOcupado(true);
   mostrarPensando();
-  aviso(animada ? "Se está creando con herramientas de creación (animación SVG)..." : "Dibujando con código SVG...");
+  aviso(animada ? "Se está creando con herramientas de creación (animación)..." : "Creando tu dibujo...");
   let fallo = "";
   try {
     const instruccionAnimada = `Crea una animación SVG de bucle infinito sobre este tema: ${prompt}.
@@ -546,7 +549,8 @@ Responde solo con el código dentro de un bloque \`\`\`svg.`;
     svg = svg.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/\son\w+="[^"]*"/gi, "");
     if (!svg) throw new Error("No pude crear eso en SVG. Intenta describirlo de otra forma.");
     const nota = animada ? "Animación creada con herramientas de creación (SVG animado; no es un video realista).\n\n" : "";
-    c.mensajes.push({ role: "assistant", content: nota + "```svg\n" + svg + "\n```", ts: Date.now() });
+    const datos = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svg)));
+    c.mensajes.push({ role: "assistant", content: animada ? nota.trim() || "Animación lista." : "Dibujo: " + prompt, imagen: datos, ts: Date.now() });
     aviso("");
   } catch (e) {
     fallo = mensajeDeError(e);
