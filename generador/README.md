@@ -61,3 +61,9 @@ En Render, abre tu servicio de NEXORA AI > **Environment** y configura:
 - `GENERADOR_CLAVE` = la misma clave del paso 4
 
 Guarda los cambios. Render se reinicia solo y `/imagen` empezará a usar tu GPU mientras la sesión de Colab esté encendida.
+
+## Video
+
+El video usa el modelo LTX-Video (Lightricks), que se carga la primera vez que pides un video. Con GPU T4 tarda varios minutos por clip de unos 2 segundos a 512×320. Si Colab se queda sin memoria, baja `num_frames` o `num_inference_steps` en `servidor.py` y vuelve a arrancar el servidor. El primer video también descarga varios GB, así que tarda más.
+
+En NEXORA, escribe por ejemplo "haz un video de un gato corriendo en la playa". La app avisa mientras se crea y muestra el reproductor cuando termina.

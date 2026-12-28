@@ -158,6 +158,7 @@ app.get("/api/config", (req, res) => {
     modelos: MODELOS,
     busqueda: Boolean(AI_BUSQUEDA_KEY),
     imagen: Boolean((AI_IMAGEN_URL && AI_IMAGEN_KEY) || process.env.GENERADOR_URL),
+    video: Boolean(process.env.GENERADOR_URL),
   });
 });
 
@@ -375,6 +376,44 @@ app.post("/api/imagen", limitar, async (req, res) => {
     res.status(502).json({ error: "El proveedor no devolvió la imagen." });
   } catch {
     res.status(502).json({ error: "No pude generar la imagen. Intenta de nuevo." });
+  }
+});
+
+// ---------- Video con el generador de GPU (trabajo en segundo plano) ----------
+app.post("/api/video", limitar, async (req, res) => {
+  const generadorUrl = (process.env.GENERADOR_URL || "").replace(/\/+$/, "");
+  if (!generadorUrl) return res.status(503).json({ error: "El video aún no está configurado." });
+  const prompt = String(req.body?.prompt || "").slice(0, 500).trim();
+  if (!prompt) return res.status(400).json({ error: "Describe el video que quieres." });
+  try {
+    const r = await fetch(`${generadorUrl}/generar-video`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Clave": process.env.GENERADOR_CLAVE || "" },
+      body: JSON.stringify({ prompt }),
+      signal: AbortSignal.timeout(20000),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.id) return res.status(502).json({ error: "El generador de video no respondió. ¿Está encendida la sesión de Colab?" });
+    res.json({ id: d.id });
+  } catch {
+    res.status(502).json({ error: "No pude conectar con el generador de video." });
+  }
+});
+
+app.get("/api/video/:id", limitar, async (req, res) => {
+  const generadorUrl = (process.env.GENERADOR_URL || "").replace(/\/+$/, "");
+  const id = String(req.params.id || "");
+  if (!generadorUrl || !/^[a-f0-9]{32}$/.test(id)) return res.status(400).json({ error: "Trabajo no válido." });
+  try {
+    const r = await fetch(`${generadorUrl}/video/${id}`, {
+      headers: { "X-Clave": process.env.GENERADOR_CLAVE || "" },
+      signal: AbortSignal.timeout(20000),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) return res.status(502).json({ error: "No pude consultar el video." });
+    res.json(d);
+  } catch {
+    res.status(502).json({ error: "No pude consultar el video." });
   }
 });
 

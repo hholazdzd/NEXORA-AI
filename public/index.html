@@ -227,7 +227,7 @@ function guardarLista(clave, v) {
 }
 let memoria = cargarLista("nexora-memoria").filter(x => typeof x === "string").slice(-30);
 let asistentes = cargarLista("nexora-asistentes").filter(a => a && a.id && a.nombre && a.prompt).slice(0, 10);
-let config = { modelos: [], busqueda: false, imagen: false };
+let config = { modelos: [], busqueda: false, imagen: false, video: false };
 let escucharVoz = null;
 
 const IDEAS = {
@@ -328,6 +328,9 @@ function nodoMensaje(m, esUltimoBot) {
   if (m.role === "user") b.textContent = m.vista || m.content;
   else b.innerHTML = md(m.content);
   d.appendChild(b);
+  if (m.role === "assistant" && m.video) {
+    d.appendChild(el("video", { className: "imgGen", controls: true, src: m.video }));
+  }
   if (m.role === "assistant" && m.imagen && (m.imagen.startsWith("data:image/") || m.imagen.startsWith("https://"))) {
     d.appendChild(el("img", { className: "imgGen", alt: m.content, src: m.imagen }));
     if (m.imagen.startsWith("data:image/svg+xml")) {
@@ -591,6 +594,40 @@ Responde solo con el código dentro de un bloque \`\`\`svg.`;
     terminar(c, fallo);
   }
 }
+// Video real generado en la GPU (trabajo en segundo plano; se consulta hasta que esté listo).
+async function generarVideo(pedido) {
+  const c = actual;
+  agregarUsuario(c, pedido, "🎥 " + pedido);
+  setOcupado(true);
+  mostrarPensando();
+  aviso("Creando el video en la GPU. Puede tardar varios minutos...");
+  let fallo = "";
+  try {
+    const r = await fetch(API + "/api/video", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: pedido }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || `Error ${r.status}`);
+    let listo = null;
+    for (let i = 0; i < 180 && !listo; i++) {
+      await new Promise(res => setTimeout(res, 5000));
+      const s = await fetch(API + "/api/video/" + d.id);
+      const e = await s.json().catch(() => ({}));
+      if (!s.ok) throw new Error(e.error || `Error ${s.status}`);
+      if (e.estado === "error") throw new Error(e.error || "No pude crear el video.");
+      if (e.estado === "listo") listo = e.video;
+    }
+    if (!listo) throw new Error("El video tardó demasiado. Intenta de nuevo.");
+    c.mensajes.push({ role: "assistant", content: "Video generado con IA. Puede no ser realista.", video: listo, ts: Date.now() });
+    aviso("");
+  } catch (e) {
+    fallo = mensajeDeError(e);
+  } finally {
+    terminar(c, fallo);
+  }
+}
 // Escena: dibujo SVG animado + narración y sonido con botones (un SVG no puede hablar ni sonar por sí mismo).
 async function generarEscena(pedido) {
   const c = actual;
@@ -711,6 +748,10 @@ async function enviar(texto) {
   const pideVideo = /\b(video|vídeo|videos|vídeos|animaci[oó]n|animaciones|animar)\b/i.test(texto);
   const pideCrear = /\b(haz|hazme|hacer|hagas|hace|haga|hacen|crea|crear|créame|genera|generar|quiero|puedes|puedo|podr[ií]as|aga|agas|ases|make)\b/i.test(texto);
   const pideCodigo = /\b(c[oó]digo|programa|python|javascript|java|c\+\+|html|lenguaje)\b/i.test(texto);
+  // Video real con la GPU, si el generador está configurado.
+  if (config.video && pideVideo && pideCrear && !pideCodigo) {
+    return generarVideo(texto);
+  }
   // Escena animada con sonido o narrador: se crea como página HTML.
   if (/\b(sonid\w*|narr\w*|audio|voz en off)\b/i.test(texto) && /\b(anim\w*|video|v[ií]deo|imagen|dibuj\w*|escena|pueblo|ciudad|paisaje)\b/i.test(texto) && /\b(dame|dime|haz\w*|crea\w*|genera\w*|quiero|puedes|pon|muestra)\b/i.test(texto) && !pideCodigo) {
     return generarEscena(texto);
@@ -1245,7 +1286,7 @@ autoAltura();
 fetch(API + "/api/config")
   .then(r => (r.ok ? r.json() : null))
   .then(c => {
-    if (c) config = { modelos: Array.isArray(c.modelos) ? c.modelos : [], busqueda: !!c.busqueda, imagen: !!c.imagen };
+    if (c) config = { modelos: Array.isArray(c.modelos) ? c.modelos : [], busqueda: !!c.busqueda, imagen: !!c.imagen, video: !!c.video };
     pintarMenu();
     pintarModelos();
   })
