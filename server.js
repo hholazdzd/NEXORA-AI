@@ -157,7 +157,7 @@ app.get("/api/config", (req, res) => {
   res.json({
     modelos: MODELOS,
     busqueda: Boolean(AI_BUSQUEDA_KEY),
-    imagen: Boolean(AI_IMAGEN_URL && AI_IMAGEN_KEY),
+    imagen: Boolean((AI_IMAGEN_URL && AI_IMAGEN_KEY) || process.env.GENERADOR_URL),
   });
 });
 
@@ -327,6 +327,29 @@ app.post("/api/buscar", limitar, async (req, res) => {
 
 // ---------- Generar imágenes (requiere AI_IMAGEN_URL y AI_IMAGEN_KEY) ----------
 app.post("/api/imagen", limitar, async (req, res) => {
+  const generadorUrl = (process.env.GENERADOR_URL || "").replace(/\/+$/, "");
+  if (generadorUrl) {
+    // Generador propio con GPU (generador/servidor.py en Colab).
+    const prompt = String(req.body?.prompt || "").slice(0, 1000).trim();
+    if (!prompt) return res.status(400).json({ error: "Describe la imagen que quieres." });
+    try {
+      const r = await fetch(`${generadorUrl}/generar-imagen`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Clave": process.env.GENERADOR_CLAVE || "" },
+        body: JSON.stringify({ prompt }),
+        signal: AbortSignal.timeout(180000),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        console.error("Error del generador:", r.status);
+        return res.status(502).json({ error: r.status === 401 ? "La clave del generador no coincide." : "El generador de imágenes no respondió. Revisa que la sesión de Colab esté encendida." });
+      }
+      if (typeof d.imagen === "string" && d.imagen.startsWith("data:image/png;base64,")) return res.json({ imagen: d.imagen });
+      return res.status(502).json({ error: "El generador no devolvió la imagen." });
+    } catch {
+      return res.status(502).json({ error: "No pude conectar con el generador de imágenes. ¿Está encendida la sesión de Colab?" });
+    }
+  }
   if (!AI_IMAGEN_URL || !AI_IMAGEN_KEY) {
     return res.status(503).json({ error: "La generación de imágenes aún no está configurada (AI_IMAGEN_URL y AI_IMAGEN_KEY)." });
   }
