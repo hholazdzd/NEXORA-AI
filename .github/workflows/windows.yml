@@ -1,0 +1,38 @@
+# Genera el instalador .exe de NEXORA AI para Windows en una máquina Windows de GitHub.
+name: Build Windows
+
+on:
+  push:
+    branches: [main]
+    paths: ["electron/**", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: electron
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: electron/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Generar .exe
+        run: npm run build:win
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexora-ai-windows
+          path: electron/dist/*.exe
+          if-no-files-found: error
