@@ -170,7 +170,7 @@ textarea.campo{resize:vertical}
           <div id="menu" role="menu">
             <button type="button" role="menuitem" id="m-archivo">📎 Adjuntar archivo</button>
             <button type="button" role="menuitem" id="m-foto">📷 Tomar foto</button>
-            <button type="button" role="menuitem" id="m-imagen" hidden>🎨 Generar imagen</button>
+            <button type="button" role="menuitem" id="m-imagen">🎨 Dibujar (/imagen)</button>
             <button type="button" role="menuitem" id="m-agentes" aria-checked="false">👥 Equipo de agentes</button>
             <button type="button" role="menuitem" id="m-buscar" aria-checked="false" hidden>🌐 Buscar en internet</button>
             <button type="button" role="menuitem" id="m-comparar" aria-checked="false" hidden>⚖️ Comparar 2 modelos</button>
@@ -299,8 +299,10 @@ function md(t) {
     const l = lang.toLowerCase();
     let herr = '<button type="button" class="copiarCod">📋 Copiar</button>';
     if (PREVIABLES.includes(l)) herr = '<button type="button" class="previaCod">👁️ Vista previa</button>' + herr;
+    let vista = "";
+    if (l === "svg" && code.includes("<svg")) vista = `<img class="imgGen" alt="gráfico SVG" src="data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(code)))}">`;
     if (EJECUTABLES.includes(l)) herr = '<button type="button" class="ejecutarCod">▶️ Ejecutar</button><button type="button" class="corregirCod" hidden>🔧 Corregir con IA</button>' + herr;
-    return `<div class="codigo" data-lang="${esc(l)}"><div class="cab"><span>${esc(lang || "código")}</span><span class="herr">${herr}</span></div><pre><code>${esc(code)}</code></pre><div class="salida" hidden></div></div>`;
+    return `<div class="codigo" data-lang="${esc(l)}"><div class="cab"><span>${esc(lang || "código")}</span><span class="herr">${herr}</span></div><pre><code>${esc(code)}</code></pre><div class="salida" hidden></div></div>${vista}`;
   }).join("");
 }
 
@@ -477,8 +479,57 @@ async function enviarAgentes(texto) {
     terminar(c, fallo);
   }
 }
+async function pedirTexto(mensajes) {
+  const resp = await fetch("/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mensajes, modo: "general" }),
+  });
+  if (!resp.ok) {
+    const d = await resp.json().catch(() => ({}));
+    throw new Error(d.error || `Error ${resp.status}`);
+  }
+  const lector = resp.body.getReader();
+  const decoder = new TextDecoder();
+  let buf = "", full = "";
+  while (true) {
+    const { done, value } = await lector.read();
+    if (done) break;
+    buf += decoder.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf("\n")) >= 0) {
+      const linea = buf.slice(0, i).trim();
+      buf = buf.slice(i + 1);
+      if (!linea) continue;
+      const ev = JSON.parse(linea);
+      if (ev.error) throw new Error(ev.error);
+      if (ev.t) full += ev.t;
+    }
+  }
+  return full;
+}
+async function generarSvg(prompt) {
+  const c = actual;
+  agregarUsuario(c, "/imagen " + prompt, "🎨 " + prompt);
+  setOcupado(true);
+  mostrarPensando();
+  aviso("Dibujando con código SVG...");
+  let fallo = "";
+  try {
+    const instruccion = `Dibuja esto como un gráfico SVG con viewBox="0 0 512 512", sin scripts, sin imágenes externas y con colores vivos: ${prompt}. Responde solo con el código dentro de un bloque \`\`\`svg.`;
+    const texto = await pedirTexto([{ role: "user", content: instruccion }]);
+    const svg = (texto.match(/<svg[\s\S]*<\/svg>/i) || [])[0];
+    if (!svg) throw new Error("No pude dibujar eso en SVG. Intenta describirlo de otra forma.");
+    c.mensajes.push({ role: "assistant", content: "```svg\n" + svg + "\n```", ts: Date.now() });
+    aviso("");
+  } catch (e) {
+    fallo = mensajeDeError(e);
+  } finally {
+    terminar(c, fallo);
+  }
+}
 async function generarImagen(prompt) {
-  if (!config.imagen) return aviso("La generación de imágenes aún no está configurada en el servidor.");
+  if (!config.imagen) return generarSvg(prompt);
   const c = actual;
   agregarUsuario(c, "/imagen " + prompt, "🎨 " + prompt);
   setOcupado(true);
@@ -778,7 +829,6 @@ function pintarMenu() {
   }
   $("m-buscar").hidden = !config.busqueda;
   $("m-comparar").hidden = config.modelos.length < 2;
-  $("m-imagen").hidden = !config.imagen;
   $("m-conversar").hidden = !escucharVoz;
 }
 for (const [id, [clave]] of Object.entries(TOGGLES)) {
