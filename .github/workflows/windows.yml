@@ -32,6 +32,10 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
+      - name: Leer versión
+        id: version
+        run: node -p "'v=' + require('./package.json').version" >> $env:GITHUB_OUTPUT
+
       - name: Generar .exe
         run: npm run build:win
 
@@ -41,13 +45,13 @@ jobs:
           path: app/electron/dist/*.exe
           if-no-files-found: error
 
-      # Publica el .exe en una Release pública con un enlace directo de descarga.
-      - name: Publicar en la Release "windows-latest"
+      # Publica el .exe en una Release pública con su versión.
+      - name: Publicar Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: windows-latest
-          name: NEXORA AI para Windows (última versión)
-          body: Descarga el instalador (NEXORA AI Setup.exe) o la versión portable (NEXORA AI.exe).
-          prerelease: true
+          tag_name: ${{ steps.version.outputs.v }}
+          name: NEXORA AI ${{ steps.version.outputs.v }}
+          body: Instalador (NEXORA AI Setup) y versión portable (NEXORA AI) para Windows.
+          make_latest: true
           overwrite_files: true
           files: app/electron/dist/*.exe
