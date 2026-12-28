@@ -579,6 +579,35 @@ Responde solo con el código dentro de un bloque \`\`\`svg.`;
     terminar(c, fallo);
   }
 }
+// Escena animada con narración y sonido: se entrega como página HTML (vista previa disponible).
+async function generarEscena(pedido) {
+  const c = actual;
+  agregarUsuario(c, pedido, "🎬 " + pedido);
+  setOcupado(true);
+  mostrarPensando();
+  aviso("Creando la escena animada con sonido y narración...");
+  let fallo = "";
+  try {
+    const instruccion = `Crea UNA página HTML completa (un solo archivo) con una escena animada sobre: ${pedido}.
+Requisitos obligatorios:
+- Dibuja la escena con SVG inline (viewBox="0 0 800 450") con colores vivos y anima varios elementos con @keyframes en bucle (humo, nubes, pájaros, agua, luces, personas o animales moviéndose).
+- Narración: un botón "▶️ Empezar" que lea con window.speechSynthesis un texto corto en español (3 a 5 frases) que describa la escena. Elige una voz en español si existe.
+- Sonidos: con Web Audio API (AudioContext creado al pulsar el botón) genera sonidos sencillos, por ejemplo ambiente de viento y un efecto de pitido. Sin archivos externos.
+- Un botón "⏹️ Detener" que cancele la narración y los sonidos.
+- Sin imágenes ni librerías externas. Todo el CSS y el JavaScript dentro del mismo HTML.
+Responde solo con el código dentro de un bloque \`\`\`html, sin explicaciones.`;
+    const texto = await pedirTexto([{ role: "user", content: instruccion }]);
+    const m = texto.match(/```html\s*([\s\S]*?)```/i) || texto.match(/<!DOCTYPE[\s\S]*<\/html>/i) || texto.match(/<html[\s\S]*<\/html>/i);
+    const html = m ? (m[1] || m[0]).trim() : "";
+    if (!html) throw new Error("No pude crear la escena. Intenta describirla de otra forma.");
+    c.mensajes.push({ role: "assistant", content: "Escena animada con narración y sonido. Pulsa 👁️ Vista previa para verla y escucharla.\n\n```html\n" + html + "\n```", ts: Date.now() });
+    aviso("");
+  } catch (e) {
+    fallo = mensajeDeError(e);
+  } finally {
+    terminar(c, fallo);
+  }
+}
 async function generarImagen(prompt) {
   if (!config.imagen) return generarSvg(prompt);
   const c = actual;
@@ -641,6 +670,10 @@ async function enviar(texto) {
   const pideVideo = /\b(video|vídeo|videos|vídeos|animaci[oó]n|animaciones|animar)\b/i.test(texto);
   const pideCrear = /\b(haz|hazme|hacer|hagas|hace|haga|hacen|crea|crear|créame|genera|generar|quiero|puedes|puedo|podr[ií]as|aga|agas|ases|make)\b/i.test(texto);
   const pideCodigo = /\b(c[oó]digo|programa|python|javascript|java|c\+\+|html|lenguaje)\b/i.test(texto);
+  // Escena animada con sonido o narrador: se crea como página HTML.
+  if (/\b(sonid\w*|narr\w*|audio|voz en off)\b/i.test(texto) && /\b(anim\w*|video|v[ií]deo|imagen|dibuj\w*|escena|pueblo|ciudad|paisaje)\b/i.test(texto) && /\b(dame|dime|haz\w*|crea\w*|genera\w*|quiero|puedes|pon|muestra)\b/i.test(texto) && !pideCodigo) {
+    return generarEscena(texto);
+  }
   if (pideVideo && pideCrear && !pideCodigo) {
     return generarSvg(texto, true);
   }
