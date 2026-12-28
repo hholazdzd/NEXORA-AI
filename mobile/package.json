@@ -1,0 +1,18 @@
+{
+  "name": "nexora-ai-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App móvil de NEXORA AI (Android e iOS) que abre la web de NEXORA AI.",
+  "scripts": {
+    "sync": "cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/ios": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.0",
+    "@capacitor/cli": "^7.0.0"
+  }
+}

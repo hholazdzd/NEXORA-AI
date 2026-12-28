@@ -1,0 +1,12 @@
+{
+  "appId": "com.nexora.ai",
+  "appName": "NEXORA AI",
+  "webDir": "www",
+  "server": {
+    "url": "https://nexora-ai-2dw9.onrender.com",
+    "cleartext": false
+  },
+  "backgroundColor": "#03160d",
+  "ios": { "contentInset": "always" },
+  "android": { "backgroundColor": "#03160d" }
+}

@@ -1,5 +1,9 @@
 # NEXORA AI
 
+<p align="center">
+  <img src="mobile/assets/icon.png" width="160" alt="Logo de NEXORA AI">
+</p>
+
 Chat asistente gamer y de programación, con su propio servidor.
 
 ## Lo que trae
@@ -57,3 +61,12 @@ Abre `http://localhost:3000` en tu navegador.
 - NEXORA no controla tu computadora, no entrena una IA desde cero y no ejecuta tareas programadas.
 - El código de Python se ejecuta en tu navegador con Pyodide la primera vez tarda en cargar.
 - El servidor limita a 30 peticiones por minuto por persona para cuidar tu cuota de IA.
+
+## App para Android e iOS (Codemagic)
+
+La carpeta `mobile/` tiene una app con [Capacitor](https://capacitorjs.com) que abre la web de NEXORA AI en tu teléfono. Su logo y su portada están en `mobile/assets/`.
+
+- **Android:** en codemagic.io conecta este repositorio y ejecuta el flujo `android-apk`. Genera un APK de prueba que se descarga al terminar.
+- **iOS:** ejecuta el flujo `ios-build`. Solo compila el proyecto para verificar que no tiene errores. Para instalarla en un iPhone necesitas una cuenta de Apple Developer (de pago) y configurar la firma en Codemagic.
+
+Si cambias la dirección de la web, edita `mobile/capacitor.config.json` y ejecuta `npx cap sync` dentro de `mobile/`.
