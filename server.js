@@ -69,10 +69,20 @@ function sistema(modo, prompt, memoria) {
   return s;
 }
 
+// Los modelos con "/" (como openrouter/free) van a OpenRouter; los demás, al proveedor principal.
+const OPENROUTER_KEY = process.env.OPENROUTER_KEY || "";
+function destinoDe(modelo) {
+  if (modelo && modelo.includes("/") && OPENROUTER_KEY) {
+    return { url: "https://openrouter.ai/api/v1/chat/completions", key: OPENROUTER_KEY };
+  }
+  return { url: AI_URL, key: AI_KEY };
+}
+
 function abrirUpstream(modelo, messages, stream, signal) {
-  return fetch(AI_URL, {
+  const d = destinoDe(modelo);
+  return fetch(d.url, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${AI_KEY}` },
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${d.key}` },
     body: JSON.stringify({ model: modelo, stream, messages }),
     signal,
   });
@@ -185,9 +195,10 @@ app.post("/api/chat", limitar, async (req, res) => {
 
   let upstream;
   try {
-    upstream = await fetch(AI_URL, {
+    const d = destinoDe(modelo);
+    upstream = await fetch(d.url, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${AI_KEY}` },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${d.key}` },
       body: JSON.stringify({ model: modelo, stream: true, messages: mensajesConSistema }),
       signal: control.signal,
     });
