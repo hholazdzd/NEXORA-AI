@@ -623,6 +623,11 @@ async function enviar(texto) {
   if (pideVideo && pideCrear && !pideCodigo) {
     return generarSvg(texto, true);
   }
+  const pideDibujo = /\b(dibuja|dibujame|dibújame|dibujar|imagen|ilustraci[oó]n|foto)\b/i.test(texto) && /\b(haz|hazme|hacer|crea|crear|créame|genera|generar|quiero|puedes|dibuja|dibujame|dibújame|muestra|pinta|pintame|píntame)\b/i.test(texto);
+  const pideAnalisis = /\b(analiza|describe|explica|qu[eé] (es|hay|significa)|lee|resume|traduce|corrige)\b/i.test(texto);
+  if (pideDibujo && !pideCodigo && !pideAnalisis && !pendientes.length) {
+    return generarImagen(texto);
+  }
   const recuerdo = texto.match(/^recuerda que\s+([\s\S]+)/i);
   if (recuerdo) {
     memoria = [...memoria, recuerdo[1].trim().slice(0, 300)].slice(-30);
