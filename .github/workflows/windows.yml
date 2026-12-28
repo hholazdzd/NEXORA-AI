@@ -15,15 +15,19 @@ jobs:
     runs-on: windows-latest
     defaults:
       run:
-        working-directory: electron
+        working-directory: app/electron
     steps:
+      # El nombre del repositorio termina en punto, y Windows no permite esa carpeta;
+      # por eso el código se descarga en "app".
       - uses: actions/checkout@v4
+        with:
+          path: app
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: electron/package-lock.json
+          cache-dependency-path: app/electron/package-lock.json
 
       - name: Instalar dependencias
         run: npm ci
@@ -34,5 +38,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: nexora-ai-windows
-          path: electron/dist/*.exe
+          path: app/electron/dist/*.exe
           if-no-files-found: error
