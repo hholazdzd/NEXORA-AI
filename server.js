@@ -71,9 +71,13 @@ function sistema(modo, prompt, memoria) {
 
 // Los modelos con "/" (como openrouter/free) van a OpenRouter; los demás, al proveedor principal.
 const OPENROUTER_KEY = process.env.OPENROUTER_KEY || "";
+const MISTRAL_KEY = process.env.MISTRAL_KEY || "";
 function destinoDe(modelo) {
   if (modelo && modelo.includes("/") && OPENROUTER_KEY) {
     return { url: "https://openrouter.ai/api/v1/chat/completions", key: OPENROUTER_KEY };
+  }
+  if (modelo && /^(mistral|open-mistral|ministral|codestral)/.test(modelo) && MISTRAL_KEY) {
+    return { url: "https://api.mistral.ai/v1/chat/completions", key: MISTRAL_KEY };
   }
   return { url: AI_URL, key: AI_KEY };
 }
