@@ -528,7 +528,20 @@ async function pedirTexto(mensajes) {
   }
   return full;
 }
-async function generarSvg(prompt, animada = false) {
+// Busca el último dibujo SVG del chat (imagen o bloque svg) para animarlo.
+function ultimoSvg(c) {
+  for (let i = c.mensajes.length - 1; i >= 0; i--) {
+    const m = c.mensajes[i];
+    if (m.role !== "assistant") continue;
+    if (m.imagen && m.imagen.startsWith("data:image/svg+xml;base64,")) {
+      try { return decodeURIComponent(escape(atob(m.imagen.split(",")[1]))); } catch (e) { return ""; }
+    }
+    const b = (m.content || "").match(/<svg[\s\S]*<\/svg>/i);
+    if (b) return b[0];
+  }
+  return "";
+}
+async function generarSvg(prompt, animada = false, base = "") {
   const c = actual;
   agregarUsuario(c, (animada ? "/animar " : "/imagen ") + prompt, (animada ? "🎬 " : "🎨 ") + prompt);
   setOcupado(true);
@@ -536,7 +549,9 @@ async function generarSvg(prompt, animada = false) {
   aviso(animada ? "Se está creando con herramientas de creación (animación)..." : "Creando tu dibujo...");
   let fallo = "";
   try {
-    const instruccionAnimada = `Crea una animación SVG de bucle infinito sobre este tema: ${prompt}.
+    const instruccionAnimada = base
+      ? `Convierte este SVG en una animación de bucle infinito, manteniendo su diseño y colores. Usa un <style> con @keyframes para mover al menos 3 elementos. Sin <script>, sin imágenes externas. SVG base:\n\`\`\`svg\n${base}\n\`\`\`\nResponde solo con el código completo dentro de un bloque \`\`\`svg.`
+      : `Crea una animación SVG de bucle infinito sobre este tema: ${prompt}.
 Reglas obligatorias:
 - Un solo <svg> con viewBox="0 0 512 512" y fondo de color dentro del propio SVG.
 - Sin <script>, sin <foreignObject>, sin imágenes externas, sin fuentes externas.
@@ -628,6 +643,12 @@ async function enviar(texto) {
   const pideCodigo = /\b(c[oó]digo|programa|python|javascript|java|c\+\+|html|lenguaje)\b/i.test(texto);
   if (pideVideo && pideCrear && !pideCodigo) {
     return generarSvg(texto, true);
+  }
+  // "animalo", "anímala", "anima eso": anima el último dibujo del chat, sin Python.
+  if (/\banim(alo|ala|alos|alas|arlo|arla|ar|a|ame|enlo|enla)\b/i.test(texto) && !/\bc[oó]digo\b|python|javascript/i.test(texto)) {
+    const base = ultimoSvg(actual);
+    const anterior = [...actual.mensajes].reverse().find(m => m.role === "user" && m.content !== texto);
+    return generarSvg(anterior ? (anterior.content || "").replace(/^\/\w+\s+/, "") : texto, true, base);
   }
   const pideDibujo = /\b(dibuja|dibujame|dibújame|dibujar|imagen|ilustraci[oó]n|foto)\b/i.test(texto) && /\b(haz|hazme|hacer|crea|crear|créame|genera|generar|quiero|puedes|dibuja|dibujame|dibújame|muestra|pinta|pintame|píntame)\b/i.test(texto);
   const pideAnalisis = /\b(analiza|describe|explica|qu[eé] (es|hay|significa)|lee|resume|traduce|corrige)\b/i.test(texto);
