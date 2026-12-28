@@ -1,6 +1,6 @@
 {
   "name": "nexora-ai-escritorio",
-  "version": "1.0.1",
+  "version": "1.0.3",
   "description": "App de escritorio de NEXORA AI para Windows.",
   "main": "main.js",
   "private": true,
