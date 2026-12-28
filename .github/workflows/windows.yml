@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -40,3 +40,14 @@ jobs:
           name: nexora-ai-windows
           path: app/electron/dist/*.exe
           if-no-files-found: error
+
+      # Publica el .exe en una Release pública con un enlace directo de descarga.
+      - name: Publicar en la Release "windows-latest"
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-latest
+          name: NEXORA AI para Windows (última versión)
+          body: Descarga el instalador (NEXORA AI Setup.exe) o la versión portable (NEXORA AI.exe).
+          prerelease: true
+          overwrite_files: true
+          files: app/electron/dist/*.exe
