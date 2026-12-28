@@ -525,11 +525,22 @@ async function generarSvg(prompt, animada = false) {
   aviso(animada ? "Se está creando con herramientas de creación (animación SVG)..." : "Dibujando con código SVG...");
   let fallo = "";
   try {
-    const instruccion = animada
-      ? `Crea una animación con código SVG: viewBox="0 0 512 512", sin scripts, sin imágenes externas, con colores vivos y movimiento en bucle infinito usando <style> con @keyframes o <animate>. Tema: ${prompt}. Responde solo con el código dentro de un bloque \`\`\`svg.`
-      : `Dibuja esto como un gráfico SVG con viewBox="0 0 512 512", sin scripts, sin imágenes externas y con colores vivos: ${prompt}. Responde solo con el código dentro de un bloque \`\`\`svg.`;
-    const texto = await pedirTexto([{ role: "user", content: instruccion }]);
-    const svg = (texto.match(/<svg[\s\S]*<\/svg>/i) || [])[0];
+    const instruccionAnimada = `Crea una animación SVG de bucle infinito sobre este tema: ${prompt}.
+Reglas obligatorias:
+- Un solo <svg> con viewBox="0 0 512 512" y fondo de color dentro del propio SVG.
+- Sin <script>, sin <foreignObject>, sin imágenes externas, sin fuentes externas.
+- Usa un <style> con @keyframes (animation-iteration-count: infinite) para mover al menos 3 elementos distintos (por ejemplo, traslación, escala o rotación) con transform-origin y transform-box: fill-box.
+- Colores vivos y un diseño claro que se entienda al verlo.
+Responde solo con el código dentro de un bloque \`\`\`svg.`;
+    const instruccionDibujo = `Dibuja esto como un gráfico SVG con viewBox="0 0 512 512", sin scripts, sin imágenes externas y con colores vivos: ${prompt}. Responde solo con el código dentro de un bloque \`\`\`svg.`;
+    const extraer = (t) => (t.match(/<svg[\s\S]*<\/svg>/i) || [])[0] || "";
+    const esAnimado = (v) => /@keyframes|<animate|<animateTransform|<set\b/i.test(v);
+    let svg = extraer(await pedirTexto([{ role: "user", content: animada ? instruccionAnimada : instruccionDibujo }]));
+    // Si la animación llega sin movimiento, se pide una segunda vez de forma más estricta.
+    if (animada && (!svg || !esAnimado(svg))) {
+      svg = extraer(await pedirTexto([{ role: "user", content: instruccionAnimada + "\nIMPORTANTE: la respuesta anterior no tenía animación. Incluye obligatoriamente @keyframes en el <style>." }])) || svg;
+    }
+    svg = svg.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/\son\w+="[^"]*"/gi, "");
     if (!svg) throw new Error("No pude crear eso en SVG. Intenta describirlo de otra forma.");
     const nota = animada ? "Animación creada con herramientas de creación (SVG animado; no es un video realista).\n\n" : "";
     c.mensajes.push({ role: "assistant", content: nota + "```svg\n" + svg + "\n```", ts: Date.now() });
