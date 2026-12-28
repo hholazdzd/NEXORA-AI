@@ -418,6 +418,12 @@ async function responder(c, imagenes = [], modelo = "") {
     // Solo se envía hasta el último mensaje tuyo: así las respuestas comparadas no se mezclan.
     const ultimo = c.mensajes.map(m => m.role).lastIndexOf("user");
     const mensajes = c.mensajes.slice(0, ultimo + 1).slice(-11).map(m => ({ role: m.role, content: m.content }));
+    // Si piden una página web, se refuerza el formato: HTML, no Python ni otros lenguajes (solo se envía, no se guarda).
+    const pidePagina = /\b(html|p[aá]gina web|sitio web|landing|web ?site|p[aá]gina)\b/i.test(mensajes[mensajes.length - 1]?.content || "")
+      && /\b(haz|hazme|hacer|crea|crear|créame|genera|generar|quiero|puedes|dise[ñn]a|construye|make)\b/i.test(mensajes[mensajes.length - 1]?.content || "");
+    if (pidePagina) {
+      mensajes[mensajes.length - 1] = { ...mensajes[mensajes.length - 1], content: mensajes[mensajes.length - 1].content + "\n\n(Responde con UNA sola página HTML completa dentro de un bloque ```html, con su CSS y JavaScript dentro del mismo archivo. No uses Python ni otros lenguajes.)" };
+    }
     const personal = asistenteActual();
     const resp = await fetch(API + "/api/chat", {
       method: "POST",
