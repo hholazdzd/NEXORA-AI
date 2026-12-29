@@ -1,0 +1,22 @@
+name: iOS release (sin firma)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publicar la release con el .ipa
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-1.0.4
+          name: NEXORA AI iOS 1.0.4 (sin firma)
+          body: "IPA sin firma. Instálalo con AltStore o Sideloadly usando tu Apple ID. La app se debe renovar cada 7 días."
+          make_latest: false
+          overwrite_files: true
+          files: ios/NEXORA.AI.ipa
